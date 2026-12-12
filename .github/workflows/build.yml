@@ -28,6 +28,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: android-actions/setup-android@v3
+        with: { packages: '' }
       - name: Android platform and NDK
         run: |
           yes | sdkmanager --licenses >/dev/null || true
