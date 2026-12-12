@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>P.I.B.U.</title>
+<link rel="icon" type="image/png" href="/icon.png">
+<style>
+@font-face{font-family:"Nunito";src:url({{FONTURL}}) format("woff2");font-weight:200 1000;font-display:block}
+:root{
+  --acc:#7C9CFF;--acc-ink:#101319;
+  --bg:#15171C;--surface:#1D2027;--surface2:#272B34;--text:#ECEEF3;--muted:#8E94A3;--line:rgba(255,255,255,.08);
+  --ok:#6FD3A0;--bad:#FF8A7A;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --sans:"Nunito","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+}
+:root[data-theme="light"]{--bg:#F2F3F6;--surface:#FFFFFF;--surface2:#E8EAEF;--text:#15171C;--muted:#6A7080;--line:rgba(0,0,0,.08);--ok:#238A5A;--bad:#C4402F}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:500 15px/1.45 var(--sans);overflow:hidden;user-select:none;-webkit-user-select:none;transition:background .3s;-webkit-font-smoothing:antialiased}
+input,textarea{user-select:text;-webkit-user-select:text;font-family:inherit}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#app{position:relative;max-width:580px;height:100%;margin:0 auto}
+
+header{position:absolute;inset:0 0 auto 0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 14px;z-index:5}
+.hl{display:flex;align-items:center;min-width:0}
+#back{width:0;height:44px;overflow:hidden;opacity:0;pointer-events:none;border-radius:14px;display:grid;place-items:center;color:var(--muted);transition:width .3s var(--ease),opacity .25s,background .2s}
+#back svg{flex:none}
+#back.on{width:44px;opacity:1;pointer-events:auto}
+#back:hover{background:var(--surface);color:var(--text)}
+.brand{font-size:19px;font-weight:800;letter-spacing:.8px;padding:0 6px}
+.hr{display:flex;align-items:center;gap:4px}
+.icon-btn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--muted);transition:background .2s,color .2s,transform .2s var(--ease)}
+.icon-btn:hover{background:var(--surface);color:var(--text)}
+.icon-btn:active{transform:scale(.92)}
+#me{padding:0;width:44px}
+
+.screens{position:absolute;inset:64px 0 0 0}
+.screen{position:absolute;inset:0;padding:6px 24px 22px;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;opacity:0;pointer-events:none;transform:translateX(18px);transition:opacity .28s var(--ease),transform .38s var(--ease)}
+.screen.on{opacity:1;pointer-events:auto;transform:none}
+.screen.left{transform:translateX(-18px)}
+h1{font-size:clamp(22px,4.4vh,27px);font-weight:800;letter-spacing:-.1px;margin-bottom:6px}
+.sub{color:var(--muted);margin-bottom:18px}
+.grow{flex:1;min-height:12px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row2{display:flex;gap:10px}
+
+.btn{min-height:52px;border-radius:18px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:0 16px;transition:transform .18s var(--ease),filter .2s,background .2s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--acc);color:var(--acc-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost{background:var(--surface2)}
+.btn.ghost:hover{filter:brightness(1.12)}
+.btn.danger{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn.sm{min-height:44px;border-radius:15px;width:auto;padding:0 16px;flex:none}
+.ib{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;color:var(--muted);background:var(--surface2);flex:none;transition:filter .2s,transform .18s var(--ease),color .2s}
+.ib:hover{filter:brightness(1.15);color:var(--text)}
+.ib:active{transform:scale(.92)}
+
+.av{display:inline-grid;place-items:center;width:var(--s,44px);height:var(--s,44px);border-radius:32%;overflow:hidden;flex:none;font-weight:800;font-size:calc(var(--s,44px)*.4);line-height:1}
+.av img,.av svg{width:100%;height:100%;display:block;object-fit:cover}
+
+.tiles{display:flex;flex-direction:column;gap:14px;flex:1;justify-content:center;padding-bottom:10px}
+.tile{flex:1;max-height:172px;min-height:110px;border-radius:26px;background:var(--surface);border:1px solid var(--line);padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;transition:transform .35s var(--ease),border-color .25s}
+.tile:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+.tile:active{transform:scale(.985)}
+.tile .ic{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 17%,transparent);color:var(--acc)}
+.tile b{font-size:21px;font-weight:800;display:block}
+.tile span{color:var(--muted)}
+.credit{text-align:center;color:var(--muted);font-size:12.5px;opacity:.75;padding-top:6px}
+
+.pick{display:flex;gap:10px;margin-top:2px}
+.pick .btn{height:92px;flex-direction:column;gap:8px;background:var(--surface);border:1.5px dashed color-mix(in srgb,var(--muted) 45%,transparent);color:var(--text);font-weight:700}
+.pick .btn:hover{border-color:var(--acc);color:var(--acc);filter:none}
+.dropnote{color:var(--muted);font-size:13px;text-align:center;margin-top:10px}
+.list{margin-top:12px;max-height:min(276px,40vh);overflow:auto;display:flex;flex-direction:column;gap:2px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;animation:rise .3s var(--ease)}
+.row:hover{background:var(--surface2)}
+.row .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .x{width:30px;height:30px;border-radius:10px;color:var(--muted);display:grid;place-items:center}
+.row .x:hover{background:var(--line);color:var(--text)}
+.meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);margin-top:10px;font-size:14px}
+.link{color:var(--acc);font-weight:700;font-size:14px;padding:6px 4px}
+.link:hover{text-decoration:underline}
+
+.codewrap{display:flex;justify-content:center;margin:6px 0 10px}
+.code{font-size:clamp(34px,7vh,44px);font-weight:900;display:flex;gap:6px;align-items:center;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.code .g{display:flex}
+.code .c{display:inline-block;min-width:.8em;padding:0 .03em;text-align:center;animation:settle .6s var(--ease) both}
+.code .dash{color:var(--muted);width:.5em;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--acc);animation:pulse 1.6s ease-in-out infinite}
+.addr{font-weight:700;color:var(--text);cursor:pointer;padding:2px 6px;border-radius:8px}
+.addr:hover{background:var(--surface2)}
+.collapse{overflow:hidden;max-height:0;opacity:0;transition:max-height .35s var(--ease),opacity .3s,margin .3s}
+.collapse.on{max-height:120px;opacity:1;margin-top:12px}
+.note{color:var(--muted);font-size:13px}
+.warn{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:13.5px}
+
+.peers{display:flex;flex-direction:column;gap:10px;margin:12px 0 0}
+.peer{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:12px;animation:rise .4s var(--ease)}
+.pmain{flex:1;min-width:0}
+.pname{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbar{height:7px;border-radius:9px;background:var(--surface2);overflow:hidden;margin:7px 0 5px}
+.pbar i{display:block;height:100%;width:0;border-radius:9px;background:var(--acc);transition:width .45s linear,background .3s}
+.pbar.live i{background:linear-gradient(100deg,var(--acc) 0%,color-mix(in srgb,var(--acc) 55%,#fff) 40%,var(--acc) 80%);background-size:200% 100%;animation:flow 1.6s linear infinite}
+.pbar.paused i{opacity:.45}
+.pbar.ok i{background:var(--ok)}
+.pbar.bad i{background:var(--bad)}
+.pinfo{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pact{display:flex;gap:6px}
+
+label.f{display:block;color:var(--muted);font-size:13.5px;font-weight:600;margin:0 0 8px 2px}
+.input{width:100%;height:54px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:0 18px;font:inherit;font-weight:600;transition:border-color .2s,box-shadow .2s}
+.input:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+.input.big{height:72px;font-size:30px;font-weight:900;text-align:center;letter-spacing:5px;text-transform:uppercase;padding-right:60px}
+.input.shake{animation:shake .4s}
+.inwrap{position:relative}
+.inwrap .ib{position:absolute;right:14px;top:50%;transform:translateY(-50%)}
+.inwrap .ib:active{transform:translateY(-50%) scale(.92)}
+.dest{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:8px 8px 8px 16px}
+.dest .p{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:0}
+.spin{width:46px;height:46px;border-radius:50%;border:3px solid var(--surface2);border-top-color:var(--acc);animation:spin .9s linear infinite}
+.ring{position:relative;width:min(208px,28vh);height:min(208px,28vh);margin:4px auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .bg{stroke:var(--surface2)}
+.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .45s linear,opacity .3s}
+.ring.paused .fg{opacity:.35}
+.ring .pc{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(34px,6vh,46px);font-weight:900;font-variant-numeric:tabular-nums}
+.ring .pc div{display:flex;align-items:baseline}
+.ring .pc small{font-size:.5em;color:var(--muted);font-weight:700;margin-left:2px}
+.stats{display:flex;justify-content:center;gap:18px;color:var(--muted);font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.stats b{color:var(--text);font-weight:800}
+.cur{color:var(--muted);font-size:13.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.who{display:flex;align-items:center;gap:10px;color:var(--muted);margin-bottom:6px}
+.who b{color:var(--text);font-weight:800}
+.badge{width:84px;height:84px;border-radius:50%;display:grid;place-items:center}
+.badge.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.badge.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.screen.on .badge.ok path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .6s .15s var(--ease) forwards}
+.items{color:var(--muted);font-size:14px;max-width:360px}
+
+/* modal + sheet */
+.veil{position:fixed;inset:0;z-index:20;background:rgba(6,8,14,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .25s;display:grid;place-items:center;padding:24px}
+.veil.on{opacity:1;pointer-events:auto}
+.card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:24px;transform:translateY(14px) scale(.98);transition:transform .35s var(--ease)}
+.veil.on .card{transform:none}
+.card h2{font-size:20px;font-weight:800;margin-bottom:6px}
+.card p{color:var(--muted);margin-bottom:18px}
+#sheet{position:fixed;inset:0;z-index:15;background:rgba(6,8,14,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .25s}
+#sheet.on{opacity:1;pointer-events:auto}
+#panel{position:absolute;left:0;right:0;margin:0 auto;width:min(100%,580px);bottom:0;top:36px;background:var(--surface);border-radius:28px 28px 0 0;border-top:1px solid var(--line);padding:20px 22px 0;transform:translateY(40px);transition:transform .4s var(--ease);display:flex;flex-direction:column}
+#sheet.on #panel{transform:none}
+.tabs{display:flex;gap:4px;background:var(--surface2);border-radius:15px;padding:4px;margin:14px 0 4px}
+.tabs button{flex:1;height:38px;border-radius:12px;color:var(--muted);font-weight:700;font-size:14px;transition:background .25s,color .25s}
+.tabs button.on{background:var(--bg);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tabbody{flex:1;overflow-y:auto;padding:4px 2px 22px}
+.pane{display:none}
+.pane.on{display:block;animation:rise .3s var(--ease)}
+.sec{margin-top:18px}
+.seg{display:flex;background:var(--surface2);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;height:38px;border-radius:11px;color:var(--muted);font-weight:700;transition:background .25s,color .25s}
+.seg button.on{background:var(--bg);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sws{display:flex;gap:10px;flex-wrap:wrap}
+.sws button,.sws label{width:34px;height:34px;border-radius:50%;position:relative;display:block;cursor:pointer;transition:transform .2s var(--ease)}
+.sws label{background:conic-gradient(#f66,#fd6,#6f9,#6df,#96f,#f6c,#f66)}
+.sws button:hover,.sws label:hover{transform:scale(1.12)}
+.sws .on::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--text)}
+.sws input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.trow:last-child{border:0}
+.trow small{display:block;color:var(--muted);font-size:13px;font-weight:500}
+.tg{width:48px;height:28px;border-radius:99px;background:var(--surface2);position:relative;flex:none;transition:background .25s}
+.tg i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:transform .3s var(--ease),background .25s}
+.tg.on{background:color-mix(in srgb,var(--acc) 40%,transparent)}
+.tg.on i{transform:translateX(20px);background:var(--acc)}
+.avrow{display:flex;gap:16px;align-items:center}
+.help ol{padding-left:20px;color:var(--muted)}
+.help li{margin:6px 0}
+.help h3{font-size:15px;font-weight:800;margin:18px 0 4px}
+.help p{color:var(--muted);margin:4px 0}
+.about{text-align:center;color:var(--muted);margin-top:26px;font-size:13.5px}
+.about b{display:block;color:var(--text);font-size:18px;font-weight:900;letter-spacing:.8px}
+
+:root[data-theme="light"] .veil,:root[data-theme="light"] #sheet{background:rgba(24,28,40,.42)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 640px at 88% -8%,color-mix(in srgb,var(--acc) 13%,transparent),transparent 62%),radial-gradient(800px 600px at -8% 108%,color-mix(in srgb,var(--acc) 9%,transparent),transparent 62%)}
+html[data-theme="glass"] body::before{display:none}
+/* glass theme */
+:root[data-theme="glass"]{--bg:#0E1020;--surface:rgba(255,255,255,.09);--surface2:rgba(255,255,255,.15);--text:#F4F6FF;--muted:rgba(232,238,255,.64);--line:rgba(255,255,255,.2);--ok:#7BE0AE;--bad:#FF9A8B}
+:root[data-theme="glass"] body{background:radial-gradient(900px 620px at 8% -8%,color-mix(in srgb,var(--acc) 75%,transparent),transparent 62%),radial-gradient(760px 600px at 108% 24%,rgba(176,76,255,.42),transparent 62%),radial-gradient(720px 600px at 28% 118%,rgba(23,199,211,.4),transparent 62%),#0E1020;background-attachment:fixed}
+:root[data-theme="glass"] :is(.tile,.peer,.dest,.input,.card,.pill,.pick .btn,.btn.ghost,.ib,.seg,.tabs,.row:hover,.warn){backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 30px rgba(0,0,0,.22)}
+:root[data-theme="glass"] #panel{background:rgba(24,26,52,.58);backdrop-filter:blur(34px) saturate(1.6);-webkit-backdrop-filter:blur(34px) saturate(1.6)}
+:root[data-theme="glass"] .seg button.on,:root[data-theme="glass"] .tabs button.on{background:rgba(255,255,255,.2);box-shadow:none}
+:root[data-theme="glass"] .tg i{background:#fff}
+:root[data-theme="glass"] .btn.primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 24px color-mix(in srgb,var(--acc) 45%,transparent)}
+#dropveil{position:fixed;inset:12px;z-index:30;border-radius:28px;border:2px dashed var(--acc);background:color-mix(in srgb,var(--bg) 90%,transparent);display:grid;place-items:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#dropveil.on{opacity:1}
+#dropveil h2{font-size:20px;font-weight:800;margin-top:10px}
+#dropveil svg{color:var(--acc);animation:bob 1.4s ease-in-out infinite}
+.pathline{color:var(--muted);font-size:12.5px;margin:0 2px 14px;word-break:break-all;line-height:1.5}.pathline .link{font-size:12.5px;padding:0}.chk{width:38px;height:38px;border-radius:50%;display:none;place-items:center;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);flex:none;animation:pop .4s var(--ease)}@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.hintline{color:var(--muted);font-size:12.5px;margin:0 0 14px 2px}
+*::-webkit-scrollbar{width:12px;height:12px}
+*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}
+*::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 38%,transparent);border-radius:99px;border:3px solid transparent;background-clip:padding-box;min-height:36px;transition:background .2s}
+*::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--acc) 75%,transparent);border:3px solid transparent;background-clip:padding-box}
+*::-webkit-scrollbar-button{display:none}
+img,svg{-webkit-user-drag:none}
+#code,.addr,#done-path,#dest-p,#dest-p2,#dest-p3,#err-m,#hs-ssid,#hs-pass,#offer-items,#offer-sub,#done-sub,.pathline span{user-select:text;-webkit-user-select:text}
+.android-only{display:none!important}body.android .android-only{display:flex!important}body.android .desktop-only{display:none!important}
+#hs .card{text-align:center}#hs-qr{width:210px;margin:10px auto;border-radius:14px;overflow:hidden}#hs-qr svg{display:block;width:100%}.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;color:var(--muted)}.kv b{color:var(--text);font-weight:800;word-break:break-all}
+
+/* friends, messages, text */
+.tile{position:relative}
+.tile .tbadge{position:absolute;top:18px;right:20px;min-width:24px;height:24px;border-radius:99px;padding:0 8px;background:var(--acc);color:var(--acc-ink);font-size:13px;font-weight:800;display:none;place-items:center}
+.tile .tbadge.on{display:grid;animation:pop .4s var(--ease)}
+.seg.top{margin:2px 0 14px}
+.input.area{height:auto;min-height:170px;max-height:46vh;padding:14px 18px;resize:none;line-height:1.45;font-weight:500;border-radius:20px;display:block}
+.fhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.fhead h1{margin:0}
+.fhead .btn.sm{min-height:42px}
+.flist{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.frow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:12px;animation:rise .4s var(--ease);transition:transform .25s var(--ease),border-color .25s}
+.frow:hover{border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
+.frow:active{transform:scale(.99)}
+.frow:disabled{pointer-events:none}
+.avw{position:relative;flex:none;display:inline-block;line-height:0}
+.sdot{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;background:var(--muted);border:3px solid var(--surface)}
+.sdot.on{background:var(--ok)}
+.fmain{flex:1;min-width:0}
+.fname{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fsub{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsub.on{color:var(--ok)}
+.fsub.pv{margin-top:1px}
+.ubadge{min-width:22px;height:22px;border-radius:99px;padding:0 7px;background:var(--acc);color:var(--acc-ink);font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;color:var(--muted);padding:10px 8px}
+.empty .badge{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
+.empty h2{color:var(--text);font-size:20px;font-weight:800}
+.empty p{max-width:320px}
+#s-chat{padding-bottom:0}
+.chead{display:flex;align-items:center;gap:12px;padding:2px 0 10px}
+.msgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px 12px}
+.msgs .sp{flex:1}
+.bub{max-width:88%;border-radius:20px;padding:10px 14px 6px;background:var(--surface);border:1px solid var(--line);align-self:flex-start;animation:rise .3s var(--ease)}
+.bub.out{align-self:flex-end;background:color-mix(in srgb,var(--acc) 20%,var(--surface));border-color:color-mix(in srgb,var(--acc) 34%,transparent)}
+.bub .t{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;max-height:40vh;overflow:auto;line-height:1.45}
+.bub .m{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:var(--muted)}
+.bub .m .sp2{flex:1}
+.bub .m .wait{color:var(--bad);font-weight:700}
+.bub .m .ok{color:var(--ok);display:inline-grid}
+.bub .cp{min-width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--muted);flex:none;padding:0 6px;font-size:12px;font-weight:700}
+.bub .cp:hover{background:var(--line);color:var(--text)}
+.bub.file{display:flex;gap:10px;align-items:center;padding-bottom:10px}
+.bub.file .fi{width:36px;height:36px;border-radius:12px;background:color-mix(in srgb,var(--acc) 17%,transparent);color:var(--acc);display:grid;place-items:center;flex:none}
+.day{align-self:center;font-size:12px;color:var(--muted);margin:6px 0 2px}
+.composer{display:flex;align-items:flex-end;gap:8px;padding:6px 0 14px}
+.composer textarea{flex:1;height:48px;min-height:48px;max-height:140px;resize:none;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:13px 16px;font:inherit;font-weight:600;line-height:1.3;transition:border-color .2s,box-shadow .2s}
+.composer textarea:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+.composer .ib{width:48px;height:48px;border-radius:16px}
+.composer .ib.send{background:var(--acc);color:var(--acc-ink)}
+.composer .ib.send:disabled{opacity:.4}
+.textblock{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px 18px;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;overflow:auto;max-height:52vh;min-height:90px;font-weight:500;line-height:1.5}
+.fpick{display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow:auto;margin:12px 0}
+.fpick .frow{padding:10px;border-radius:16px;background:var(--surface2)}
+.pw{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.pw .sub{margin:0;max-width:340px}
+.msgs .empty{flex:none}
+:root[data-theme="glass"] :is(.frow,.bub,.composer textarea,.textblock){backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 30px rgba(0,0,0,.22)}
+:root[data-theme="glass"] .bub.out{background:color-mix(in srgb,var(--acc) 30%,rgba(255,255,255,.08))}
+@media (max-width:420px){.tabs button{font-size:12.5px;padding:0 2px}}
+
+/* chat menu, replies, volume, network check, add friend */
+.ctx{position:fixed;z-index:70;min-width:200px;background:var(--surface2);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.4);display:none}
+.ctx.on{display:block;animation:pop .18s var(--ease)}
+.ctx button{display:flex;width:100%;align-items:center;gap:11px;padding:11px 13px;border-radius:12px;text-align:left;font-weight:700;font-size:15px;color:var(--text)}
+.ctx button:hover{background:var(--line)}
+.ctx button.bad{color:var(--bad)}
+.ctx hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+.bub .qt{border-left:3px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:8px;padding:5px 9px;margin:0 0 7px;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.bub .ed{font-style:italic}
+.rbar{display:none;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:14px;padding:8px 8px 8px 12px;margin:2px 0 6px;animation:rise .25s var(--ease)}
+.rbar.on{display:flex}
+.rbar .rq{flex:1;min-width:0;font-size:13px}
+.rbar .rq b{display:block;color:var(--acc);font-size:12px}
+.rbar .rq span{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#c-bio{font-size:12.5px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.input.area.bio{min-height:84px;max-height:140px;font-size:15px}
+.vol{display:flex;align-items:center;gap:14px}
+.vol span{min-width:42px;text-align:right;color:var(--muted);font-weight:700;font-size:14px}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:30px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(to right,var(--acc) var(--p,50%),var(--surface2) var(--p,50%))}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:var(--surface2)}
+input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--acc)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--acc)}
+input[type=range]:disabled{opacity:.4}
+.netres{margin-top:12px;display:flex;flex-direction:column;gap:2px}
+.netres .nr{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.netres .nr span:first-child{color:var(--muted)}
+.netres .nr b{font-weight:700;text-align:right}
+.netres .nr b.ok{color:var(--ok)}.netres .nr b.no{color:var(--bad)}
+.netres .nv{margin-top:10px;border-radius:14px;padding:12px 14px;font-weight:600;line-height:1.4;background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.netres .nv.bad{background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.codebox{display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:16px 12px 14px;margin-top:6px}
+.codebox .codewrap{min-height:64px;margin:0}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;font-weight:700;margin:16px 0 12px}
+.or:before,.or:after{content:"";flex:1;border-top:1px solid var(--line)}
+.btnrow{display:flex;gap:10px}.btnrow .btn{flex:1}
+.limitbar{background:color-mix(in srgb,var(--bad) 14%,transparent);border-radius:16px;padding:12px 14px;margin-top:10px;font-weight:600;line-height:1.4;font-size:14px}
+.limitbar .link{display:block;margin:6px 0 0;padding:0}
+.hintnote{font-size:13px;color:var(--muted);margin:-4px 2px 12px;line-height:1.4}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+html{-webkit-text-size-adjust:100%}
+html,body{overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%;height:auto}
+button,.tile{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+header{padding-top:env(safe-area-inset-top);height:calc(64px + env(safe-area-inset-top))}
+.screens{inset:calc(64px + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom) 0}
+@media (max-width:420px){.screen{padding-left:16px;padding-right:16px}.code{font-size:clamp(28px,9vw,40px)}.tile{padding:16px}.btn{min-height:50px}.row2{flex-wrap:wrap}.input.big{font-size:26px;letter-spacing:3px}}
+@media (hover:none){.tile:hover,.btn:hover,.ib:hover,.icon-btn:hover{transform:none;filter:none}}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes settle{from{opacity:0;transform:translateY(14px) scale(.8);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes flow{from{background-position:200% 0}to{background-position:0 0}}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+@media (max-height:620px){.tile{min-height:90px}.screen{padding-bottom:14px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="hl">
+      <button id="back" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="brand">P.I.B.U.</div>
+    </div>
+    <div class="hr">
+      <button class="icon-btn" id="me" aria-label="Profile"></button>
+      <button class="icon-btn" id="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </header>
+
+  <div class="screens">
+    <section class="screen" id="s-home">
+      <div class="tiles">
+        <button class="tile" id="go-send"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div><div><b data-t="send"></b><span data-t="sendSub"></span></div></button>
+        <button class="tile" id="go-recv"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div><div><b data-t="recv"></b><span data-t="recvSub"></span></div></button>
+        <button class="tile" id="go-friends"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><b data-t="friends"></b><span id="fr-sub"></span></div><span class="tbadge" id="fr-badge"></span></button>
+      </div>
+      <div class="credit" data-t="credit"></div>
+    </section>
+
+    <section class="screen" id="s-send">
+      <h1 data-t="send"></h1>
+      <div class="seg top" id="seg-send"><button data-v="files" class="on" data-t="files"></button><button data-v="text" data-t="text"></button></div>
+      <p class="hintnote" id="send-both-hint" data-t="sendBothHint"></p>
+      <div id="pane-files">
+      <p class="sub" data-t="pickHint"></p>
+      <div class="pick">
+        <button class="btn" id="pick-files"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span data-t="files"></span></button>
+        <button class="btn" id="pick-folder"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-t="folder"></span></button>
+      </div>
+      <div class="dropnote" data-t="dropHint"></div>
+      <div id="selbox" style="display:none">
+        <div class="list" id="sel-list"></div>
+        <div class="meta"><span id="sel-meta"></span><button class="link" id="sel-clear" data-t="clear"></button></div>
+      </div>
+      </div>
+      <div id="pane-text" style="display:none">
+        <textarea class="input area" id="send-text" maxlength="100000" spellcheck="false" data-tp="textPh"></textarea>
+        <div class="meta"><span id="text-meta"></span><button class="link" id="text-paste" data-t="pasteTxt"></button></div>
+      </div>
+      <div class="grow"></div>
+      <div class="stack"><button class="btn primary" id="create" data-t="createCode" disabled></button><button class="btn ghost" id="to-friend" data-t="toFriend" style="display:none" disabled></button></div>
+    </section>
+
+    <section class="screen" id="s-share">
+      <div id="sh-to" style="display:none;text-align:center;margin:6px 0 10px"><h1 id="sh-to-t" style="margin:0"></h1></div>
+      <div class="codewrap" id="sh-code"><div class="code" id="code"></div></div>
+      <div class="row2" id="sh-btns" style="justify-content:center">
+        <button class="btn ghost sm" id="copy-code"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span id="copy-lbl" data-t="copy"></span></button>
+        <button class="btn ghost sm" id="addr-toggle2" data-t="address"></button>
+        <button class="btn ghost sm android-only" id="hs-btn1" data-t="hsBtn"></button>
+      </div>
+      <div class="collapse note" id="addr-box2" style="text-align:center"><span data-t="addrHint"></span><br><span id="addrs"></span></div>
+      <div style="text-align:center;margin-top:12px" class="note" id="share-meta"></div>
+      <div class="warn" id="locked" style="display:none" data-t="locked"></div>
+      <div class="note" id="sh-ok" style="display:none;text-align:center;font-weight:700;color:var(--ok);margin:4px 0 8px"></div>
+      <p class="note slowhint" id="slow-s" style="display:none;text-align:center;margin:10px 0 0"><span data-t="slowHint"></span> <button class="link open-conn" data-t="slowTips"></button></p>
+      <div id="peers" class="peers"></div>
+      <div id="nopeers" style="text-align:center;margin-top:22px"><div class="pill"><span class="dot"></span><span data-t="waiting"></span></div></div>
+      <div class="grow"></div>
+      <button class="btn ghost" id="stop" data-t="stop" style="margin-top:14px"></button>
+    </section>
+
+    <section class="screen" id="s-recv">
+      <h1 data-t="recvTitle"></h1>
+      <p class="sub" data-t="recvHint"></p>
+      <div class="inwrap"><input class="input big" id="code-in" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" enterkeyhint="go" spellcheck="false" placeholder="••••-••••"><button class="ib" id="paste" aria-label="Paste"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="12" height="16" rx="3"/><path d="M9 5a3 3 0 0 1 6 0"/></svg></button></div>
+      <div style="height:18px"></div>
+      <div class="pathline"><span data-t="saveTo"></span>: <span id="dest-p"></span><span> · <button class="link to-settings" data-t="inSettings"></button></span></div>
+      <div class="collapse" id="addr-box"><input class="input" id="addr-in" autocomplete="off" spellcheck="false" placeholder="26.12.34.56:47800"></div>
+      <div style="margin-top:8px"><button class="link" id="addr-toggle" data-t="manual"></button></div>
+      <div style="margin-top:4px"><button class="link android-only" id="hs-btn2" data-t="hsBtn"></button></div>
+      <div class="grow"></div>
+      <button class="btn primary" id="connect" data-t="connect"></button>
+    </section>
+
+    <section class="screen" id="s-busy">
+      <div class="center"><div class="spin"></div><div id="busy-txt" class="sub" style="margin:8px 0 0"></div></div>
+      <button class="btn ghost" id="cancel2" data-t="cancel"></button>
+    </section>
+
+    <section class="screen" id="s-offer">
+      <div class="center">
+        <span id="av-offer"></span>
+        <h1 id="offer-title" style="margin:6px 0 0"></h1>
+        <div class="sub" id="offer-sub" style="margin:0"></div>
+        <div class="items" id="offer-items"></div>
+        <div id="offer-text" style="display:none;width:100%;margin-top:12px;text-align:center"><div class="textblock" id="offer-text-b" style="max-height:24vh;text-align:left"></div><button class="btn ghost sm" id="offer-text-copy" style="margin-top:8px"><span data-t="copyText"></span></button></div>
+        <div class="note" id="offer-ping"></div>
+        <button class="btn ghost sm" id="speed-btn" data-t="testSpeed" style="margin-top:8px"></button>
+        <div class="note" id="speed-res" style="min-height:20px"></div>
+      </div>
+      <div class="pathline"><span data-t="saveTo"></span>: <span id="dest-p2"></span><span> · <button class="link to-settings" data-t="inSettings"></button></span></div>
+      <div class="stack">
+        <button class="btn primary" id="accept" data-t="accept"></button>
+        <button class="btn ghost" id="decline" data-t="decline"></button>
+      </div>
+    </section>
+
+    <section class="screen" id="s-xfer">
+      <div class="center" style="gap:0">
+        <div class="who"><span id="x-av"></span><span id="x-peer"></span></div>
+        <div class="ring" id="ring-box">
+          <svg viewBox="0 0 208 208"><circle class="bg" cx="104" cy="104" r="92" fill="none" stroke-width="10"/><circle class="fg" id="ring" cx="104" cy="104" r="92" fill="none" stroke-width="10" stroke-dasharray="578.05" stroke-dashoffset="578.05"/></svg>
+          <div class="pc"><div><span id="pct">0</span><small>%</small></div></div>
+        </div>
+        <div class="stats"><span><b id="x-speed"></b></span><span id="x-eta"></span><span id="x-ping"></span></div>
+        <div class="cur" id="x-state" style="margin-top:8px;color:var(--acc);font-weight:700;min-height:20px"></div>
+        <div class="cur" id="x-cur" style="margin-top:6px"></div>
+        <div class="cur" id="x-bytes" style="margin-top:2px"></div>
+        <p class="note slowhint" id="slow-x" style="display:none;text-align:center;margin:10px 0 0"><span data-t="slowHint"></span> <button class="link open-conn" data-t="slowTips"></button></p>
+      </div>
+      <div class="row2" style="margin-top:12px">
+        <button class="btn ghost" id="x-pause"></button>
+        <button class="btn danger" id="x-cancel" data-t="cancel"></button>
+      </div>
+    </section>
+
+    <section class="screen" id="s-done">
+      <div class="center">
+        <div class="badge ok"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h1 style="margin:10px 0 0" data-t="done"></h1>
+        <div class="sub" id="done-sub" style="margin:0"></div>
+        <div class="note" id="done-path" style="max-width:380px;word-break:break-all;font-size:12.5px"></div>
+        <div id="done-text" style="display:none;width:100%;margin-top:12px;text-align:center"><div class="textblock" id="done-text-b" style="max-height:24vh;text-align:left"></div><button class="btn ghost sm" id="done-text-copy" style="margin-top:8px"><span data-t="copyText"></span></button></div>
+      </div>
+      <div class="stack">
+        <button class="btn primary" id="open" data-t="openFolder"></button>
+        <button class="btn ghost" id="done-back" data-t="back"></button>
+      </div>
+    </section>
+
+    <section class="screen" id="s-err">
+      <div class="center">
+        <div class="badge bad"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v6"/><path d="M12 17h.01"/></svg></div>
+        <h1 style="margin:10px 0 0" id="err-t"></h1>
+        <div class="sub" id="err-m" style="margin:0;max-width:340px;white-space:pre-line"></div>
+      </div>
+      <button class="btn ghost" id="err-back" data-t="back"></button>
+    </section>
+
+    <section class="screen" id="s-friends">
+      <div class="fhead"><h1 data-t="friends"></h1><button class="btn primary sm" id="f-add"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="addFriend"></span></button></div>
+      <p class="sub" id="f-sub" style="margin:0"></p>
+      <div class="limitbar" id="f-limited" style="display:none"><span data-t="limitedMsg"></span><button class="link" id="f-limited-btn" data-t="limitedBtn"></button></div>
+      <div class="flist" id="f-list"></div>
+      <div class="empty" id="f-empty" style="display:none"><div class="badge"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><h2 data-t="noFriends"></h2><p data-t="noFriendsText"></p></div>
+    </section>
+
+    <section class="screen" id="s-chat">
+      <div class="chead"><span id="c-av"></span><div class="fmain"><div class="fname" id="c-name"></div><div class="fsub" id="c-status"></div><div id="c-bio"></div></div><button class="ib" id="c-more" aria-label="More"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button></div>
+      <div class="msgs" id="c-msgs"></div>
+      <div class="rbar" id="rbar"><div class="rq"><b id="rbar-t"></b><span id="rbar-q"></span></div><button class="ib" id="rbar-x" aria-label="Cancel">✕</button></div>
+      <div class="composer"><button class="ib" id="c-attach" aria-label="Attach"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg></button><textarea id="c-text" rows="1" maxlength="100000" enterkeyhint="send" spellcheck="false" data-tp="msgPh"></textarea><button class="ib send" id="c-send" aria-label="Send" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+    </section>
+
+    <section class="screen" id="s-addf">
+      <h1 data-t="addFriend"></h1>
+      <div id="addf-main">
+        <p class="sub" data-t="addHint"></p>
+        <label class="f" data-t="yourCode"></label>
+        <div class="codebox">
+          <div class="codewrap" id="pcode-wrap"><div class="code" id="pcode"></div></div>
+          <p class="note" id="pcode-off" style="display:none;text-align:center" data-t="addOff"></p>
+          <div class="row2" style="justify-content:center" id="pcode-btns"><button class="btn ghost sm" id="pcopy"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span id="pcopy-l" data-t="copy"></span></button><button class="btn ghost sm" id="pregen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span data-t="regen"></span></button></div>
+          <p class="note" style="text-align:center;margin:0" data-t="pairCodeHint"></p>
+        </div>
+        <div class="or"><span data-t="or"></span></div>
+        <label class="f" data-t="friendCode"></label>
+        <input class="input big" id="fcode-in" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" enterkeyhint="go" spellcheck="false" placeholder="••••-••••">
+        <div class="btnrow" style="margin-top:12px"><button class="btn ghost" id="fpaste"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="12" height="16" rx="3"/><path d="M9 5a3 3 0 0 1 6 0"/></svg><span data-t="pasteBtn"></span></button><button class="btn primary" id="fjoin" data-t="addGo"></button></div>
+      </div>
+      <div id="addf-live" style="display:none;flex:1;flex-direction:column">
+        <div class="pw" data-st="ask" style="flex:1;justify-content:center">
+          <span id="pair-av-ask"></span><h1 id="pair-name-ask" style="margin:6px 0 0"></h1><p class="note" id="pair-bio-ask" style="white-space:pre-wrap"></p><p class="sub" data-t="pairAskSub"></p>
+          <div class="stack" style="width:100%;margin-top:14px"><button class="btn primary" id="pair-yes" data-t="allow"></button><button class="btn ghost" id="pair-no" data-t="decline"></button></div>
+        </div>
+        <div class="pw" data-st="jwait" style="flex:1;justify-content:center"><div class="spin"></div><div class="sub" id="pair-wait-t"></div></div>
+        <div class="pw" data-st="done" style="flex:1;justify-content:center">
+          <div class="badge ok"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><span id="pair-av-done"></span><h1 id="pair-done-t" style="margin:6px 0 0"></h1>
+          <button class="btn primary" id="pair-done" data-t="done" style="margin-top:14px"></button>
+        </div>
+        <div class="pw" data-st="declined" style="flex:1;justify-content:center">
+          <div class="badge bad"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v6"/><path d="M12 17h.01"/></svg></div><h1 style="margin:6px 0 0" data-t="pairNo"></h1><p class="sub" data-t="pairNoSub"></p>
+          <button class="btn ghost" id="pair-back" data-t="back" style="margin-top:14px"></button>
+        </div>
+        <button class="btn ghost" id="pair-cancel" data-t="cancel" style="margin-top:14px"></button>
+      </div>
+    </section>
+
+    <section class="screen" id="s-msg">
+      <div class="who"><span id="msg-from" style="font-weight:700"></span></div>
+      <div class="textblock" id="msg-text"></div>
+      <div class="grow"></div>
+      <div class="stack" style="margin-top:14px"><button class="btn primary" id="msg-copy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span id="msg-copy-lbl" data-t="copyText"></span></button><button class="btn ghost" id="msg-back" data-t="back"></button></div>
+    </section>
+  </div>
+
+  <div id="dropveil"><div><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><h2 data-t="dropHere"></h2></div></div>
+  <div id="hs" class="veil"><div class="card"><h2 data-t="hsTitle"></h2>
+    <div id="hs-qr"></div>
+    <div class="kv"><span data-t="hsNet"></span><b id="hs-ssid"></b></div><div class="kv"><span data-t="hsPass"></span><b id="hs-pass"></b></div>
+    <p class="note" style="margin:10px 0 16px" data-t="hsText"></p>
+    <div class="stack"><button class="btn primary" id="hs-close" data-t="hsClose"></button><button class="btn danger" id="hs-stop" data-t="hsStop"></button></div></div></div>
+  <div id="ctx" class="ctx"></div>
+  <div id="fpick" class="veil"><div class="card"><h2 data-t="sendTo"></h2><div class="fpick" id="fpick-list"></div><p class="note" id="fpick-note" style="margin:0 0 14px"></p><button class="btn ghost" id="fpick-close" data-t="cancel"></button></div></div>
+  <div id="fset" class="veil"><div class="card"><div style="display:flex;gap:12px;align-items:center;margin-bottom:6px"><span id="fs-av"></span><h2 id="fs-name" style="margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis"></h2></div>
+    <p class="note" id="fs-bio" style="white-space:pre-wrap;margin:0 0 6px"></p>
+    <div class="trow"><div><span data-t="fsAuto"></span><small data-t="fsAutoSub"></small></div><button class="tg" id="fs-auto" role="switch"><i></i></button></div>
+    <div class="trow"><div><span data-t="fsHide"></span><small data-t="fsHideSub"></small></div><button class="tg" id="fs-hide" role="switch"><i></i></button></div>
+    <div class="trow"><div><span data-t="fsMine"></span><small data-t="fsMineSub"></small></div><button class="tg" id="fs-mine" role="switch"><i></i></button></div>
+    <div class="stack" style="margin-top:14px"><button class="btn ghost" id="fs-clear" data-t="fsClear"></button><button class="btn danger" id="fs-remove" data-t="fsRemove"></button><button class="btn primary" id="fs-close" data-t="ok"></button></div></div></div>
+  <div id="modal" class="veil"><div class="card"><h2 id="m-t"></h2><p id="m-p"></p><div class="stack" id="m-b"></div></div></div>
+
+  <div id="sheet">
+    <div id="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h1 style="margin:0" data-t="settings"></h1>
+        <button class="icon-btn" id="sheet-close" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="tabs" id="tabs"><button data-p="profile" data-t="tProfile"></button><button data-p="look" data-t="tLook"></button><button data-p="transfers" data-t="tTransfers"></button><button data-p="friends" data-t="tFriends"></button><button data-p="help" data-t="tHelp"></button></div>
+      <div class="tabbody">
+        <div class="pane" id="p-profile">
+          <div class="sec avrow"><span id="av-big"></span><div style="flex:1;min-width:0"><label class="f"><span data-t="name"></span></label><input class="input" id="set-name" maxlength="32" autocomplete="off" spellcheck="false"></div></div>
+          <div class="sec"><label class="f" data-t="avStyle"></label><div class="seg" id="seg-av"><button data-v="i" data-t="avI"></button><button data-v="g" data-t="avG"></button><button data-v="u" data-t="avU"></button></div></div>
+          <div class="sec" id="av-color-sec"><label class="f" data-t="avColor"></label><div class="sws" id="sw-av"></div></div>
+          <div class="sec" id="av-up-sec" style="display:none"><button class="btn ghost" id="av-upload" data-t="avUpload"></button><input type="file" id="av-file" accept="image/*" style="display:none"></div>
+          <div class="sec"><label class="f" data-t="bio"></label><textarea class="input area bio" id="set-bio" maxlength="200" rows="3" spellcheck="false" data-tp="bioPh"></textarea><p class="note" style="margin-top:6px" data-t="bioHint"></p></div>
+          <p class="note" style="margin-top:14px" data-t="nameHint"></p>
+        </div>
+        <div class="pane" id="p-look">
+          <div class="sec" style="margin-top:6px"><label class="f" data-t="language"></label><div class="seg" id="seg-lang"><button data-v="ru">Русский</button><button data-v="en">English</button></div></div>
+          <div class="sec"><label class="f" data-t="theme"></label><div class="seg" id="seg-theme"><button data-v="dark" data-t="dark"></button><button data-v="light" data-t="light"></button><button data-v="glass" data-t="glass"></button></div></div>
+          <div class="sec"><label class="f" data-t="accent"></label><div class="sws" id="sw"></div></div>
+          <div class="sec"><div class="trow"><div><span data-t="sounds"></span><small data-t="soundsSub"></small></div><button class="tg" id="t-sounds" role="switch"><i></i></button></div>
+          <div class="vol" id="vol-row" style="margin-top:6px"><input type="range" id="set-volume" min="0" max="100" step="5" aria-label="Volume"><span id="vol-val"></span></div></div>
+        </div>
+        <div class="pane" id="p-transfers">
+          <div class="sec" style="margin-top:6px"><label class="f" data-t="dlFolder"></label><div class="dest"><span class="p" id="dest-p3"></span><button class="btn ghost sm" id="dest-change3" data-t="change"></button></div><button class="link android-only" id="dest-reset" data-t="destReset" style="margin-top:6px"></button></div>
+          <div class="sec"><div class="trow"><div><span data-t="internetLbl"></span><small data-t="internetSub"></small></div><button class="tg" id="t-internet" role="switch"><i></i></button></div>
+          <div class="trow desktop-only"><div><span data-t="trayLbl"></span><small data-t="traySub"></small></div><button class="tg" id="t-tray" role="switch"><i></i></button></div>
+          <div class="trow"><div><span data-t="notifyLbl"></span><small data-t="notifySub"></small></div><button class="tg" id="t-notify" role="switch"><i></i></button></div></div>
+          <div class="sec"><label class="f" data-t="netTitle"></label><button class="btn ghost" id="net-check" data-t="netCheck"></button><div class="netres" id="net-res" style="display:none"></div></div>
+          <div class="sec"><label class="f" data-t="diskTest"></label><div class="dest"><span class="p" id="disk-res" style="direction:ltr">—</span><button class="btn ghost sm" id="disk-btn" data-t="run"></button></div><p class="note" data-t="diskHint" style="margin-top:8px"></p></div>
+          <p class="note desktop-only" id="set-note" style="margin-top:12px"></p>
+        </div>
+        <div class="pane" id="p-friends">
+          <div class="sec" style="margin-top:6px"><div class="trow"><div><span data-t="frOn"></span><small data-t="frOnSub"></small></div><button class="tg" id="t-friends" role="switch"><i></i></button></div>
+          <div class="trow"><div><span data-t="showOnline"></span><small data-t="showOnlineSub"></small></div><button class="tg" id="t-showOnline" role="switch"><i></i></button></div>
+          <div class="trow android-only"><div><span data-t="bgLbl"></span><small data-t="bgSub"></small></div><button class="tg" id="t-background" role="switch"><i></i></button></div></div>
+          <div class="sec"><label class="f" data-t="addMode"></label><div class="seg" id="seg-addmode"><button data-v="ask" data-t="amAsk"></button><button data-v="auto" data-t="amAuto"></button><button data-v="off" data-t="amOff"></button></div><p class="note" id="addmode-note" style="margin-top:8px"></p></div>
+          <div class="sec"><div class="trow"><div><span data-t="keepHist"></span><small data-t="keepHistSub"></small></div><button class="tg" id="t-keepHistory" role="switch"><i></i></button></div>
+          <label class="f" style="margin-top:12px" data-t="histDays"></label><div class="seg" id="seg-days"><button data-v="1" data-t="d1"></button><button data-v="7" data-t="d7"></button><button data-v="30" data-t="d30"></button><button data-v="0" data-t="dInf"></button></div></div>
+          <div class="sec"><label class="f" data-t="mailbox"></label><input class="input" id="set-mailbox" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://ntfy.sh"><p class="note" style="margin-top:8px" data-t="mailboxHint"></p></div>
+          <div class="sec"><button class="btn danger" id="clear-all" data-t="clearAll"></button></div>
+        </div>
+        <div class="pane help" id="p-help">
+          <div class="seg top" id="seg-help"><button data-v="guide" class="on" data-t="helpGuide"></button><button data-v="conn" data-t="helpConn"></button></div>
+          <div id="help-guide">
+          <h3 data-t="hSend"></h3><ol><li data-t="hS1"></li><li class="desktop-only" data-t="hS1b"></li><li data-t="hS2"></li><li data-t="hS3"></li></ol>
+          <h3 data-t="hRecv"></h3><ol><li data-t="hR1"></li><li data-t="hR2"></li></ol>
+          <h3 data-t="hNet"></h3><p data-t="hN1"></p><p data-t="hN2"></p><p class="android-only" style="display:none" data-t="hN3"></p><p data-t="hN4"></p>
+          <h3 data-t="hFr"></h3><ol><li data-t="hFr1"></li><li data-t="hFr2"></li></ol><p class="android-only" style="display:none" data-t="hFr3"></p>
+          <h3 data-t="hSec"></h3><p data-t="hX1"></p>
+          <h3 class="desktop-only" data-t="hKeys"></h3><p class="desktop-only" data-t="hK1"></p>
+          <h3 class="desktop-only" data-t="diagLbl"></h3><p class="note desktop-only" id="diag" style="user-select:text">—</p>
+          </div>
+          <div id="help-conn" style="display:none">
+            <h3 data-t="cnT1h"></h3><p data-t="cnT1"></p>
+            <h3 data-t="cnT2h"></h3><p data-t="cnT2"></p>
+            <h3 data-t="cnT3h"></h3><p data-t="cnT3"></p>
+            <h3 data-t="cnT4h"></h3><p data-t="cnT4"></p>
+            <h3 data-t="cnT5h"></h3><p data-t="cnT5"></p>
+            <h3 data-t="cnT6h"></h3><p data-t="cnT6"></p>
+            <p class="note" data-t="cnT7"></p>
+          </div>
+          <div class="about"><b>P.I.B.U.</b><span data-t="credit"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  if(window.tState)return; // Windows: the shell injects these functions
+  const call=async(n,a)=>{const r=await fetch("/api/"+n,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(a)});return r.json()};
+  ["tState","tSettings","tSave","tLang","tPickFiles","tPickFolder","tPickDest","tClear","tRemove","tSend","tReceive","tAccept","tCancel","tPause","tXCancel","tDecide","tOpen","tSpeedTest","tDiskTest","tDropPaths","tQR","tTheme","tIcon","tApi"].forEach(n=>{window[n]=(...a)=>call(n,a)});
+  window.tCopy=async t=>{try{await navigator.clipboard.writeText(t)}catch(e){}};
+  window.tPaste=async()=>{try{return await navigator.clipboard.readText()}catch(e){return ""}};
+  if(window.PibuAndroid){const A=window.PibuAndroid;window.__android=true;
+    window.tPickFiles=async()=>{A.pickFiles();return ""};window.tPickFolder=async()=>{A.pickFolder();return ""};
+    window.tPickDest=async()=>{A.pickDest();return ""};window.tOpen=async p=>{A.openFolder(p||"")};
+    window.tCopy=async t=>{A.copy(t)};window.tPaste=async()=>A.paste()}
+})();
+</script>
+<script>
+const T={
+en:{sendBothHint:"You can send files and text together: fill the Text tab, pick files in the Files tab, then create one code.",textConnected:"Connected…",textCopied:"Copied the text ✓",copiedBy:"{n} copied the text ✓",limitedMsg:"The public message server (ntfy.sh) is not accepting messages: its daily limit is used up. Friends over the internet may not see you until tomorrow. A server of your own fixes this.",limitedBtn:"Settings",someone:"Someone",deliveredTo:"Delivered to {n}",textRecv:"Received text",textFilesMeta:"Text and {f} · up to {n} people at once",slowHint:"Slow? Speed is set by the slowest link: your upload or the other side's download.",slowTips:"Tips",helpGuide:"Guide",helpConn:"Connection",
+cnT1h:"What decides the speed",cnT1:"The slowest link wins: the sender's upload or the receiver's download. A speed test on a phone mostly shows download; mobile upload is often only 5-30 Mbit/s (0.6-4 MB/s). 100 Mbit/s is at best about 10 MB/s.",
+cnT2h:"Same Wi-Fi is the fastest",cnT2:"When both devices are on the same Wi-Fi the transfer stays inside the network and is limited only by Wi-Fi and the disks, often 30-100 MB/s. A phone hotspot that the PC joins works too.",
+cnT3h:"Mobile data or different networks",cnT3:"Prefer Wi-Fi to mobile data. Sit close to the router (5 GHz is faster than 2.4 GHz) and avoid weak signal. Evenings are often slower. Different networks always mean the slower of the two uploads.",
+cnT4h:"Remove what slows it down",cnT4:"Turn off VPN, proxy, Radmin or Hamachi while sending. Pause cloud sync, torrents, video streaming and updates on both devices. Windows: switch Wi-Fi power saving off. Android: allow P.I.B.U. in the background (no battery saver) and keep the screen on during big transfers.",
+cnT5h:"Check the path",cnT5:"Settings → Transfers → Check connection shows whether a direct connection is possible. Strict NAT or CGNAT (typical for mobile internet) can block it or make it slow. UPnP enabled in the router helps.",
+cnT6h:"Check the disk",cnT6:"Settings → Transfers → Disk speed test. A slow disk, a USB stick or an antivirus scanning the download folder can limit the speed: pick another folder.",
+cnT7:"Pausing and resuming is safe. If the speed stays low, try again later or on another network.",bio:"About me",bioPh:"A few words about you",bioHint:"Your friends can see this.",volume:"Volume",netTitle:"Connection",netCheck:"Check connection",ncRun:"Checking…",ncMailbox:"Address exchange server",ncUdp:"Direct (UDP) traffic",ncNat:"Network type",ncExt:"Public address",ncV6:"IPv6",ncUpnp:"Router can open ports (UPnP)",ncYes:"Yes",ncNo:"No",ncOk:"Works",ncFail:"Not reachable",natopen:"Open",natcone:"Normal home network",natsymmetric:"Strict (symmetric)",
+v_ok:"Direct connections should work.",v_v6:"Direct connections work over IPv6 if your friend has it too.",v_nomailbox:"The address exchange server is not reachable. Check your internet, or enter another server in Settings → Friends.",v_noudp:"UDP traffic does not get out (a firewall or your provider blocks it). Direct internet connections will not work here.",v_cgnat:"Your provider shares one public address between many customers (typical for mobile internet). Direct connections only work when the other side is open or its router can open ports (UPnP).",v_symmetric:"Your router picks a new port for every connection. Direct connections only work when the other side is open or its router can open ports (UPnP). Turning UPnP on in the router helps.",
+e_p2p:["Couldn't connect directly","The sender was found, but the two networks would not let a direct connection through (strict NAT, mobile internet or a firewall). Try another network, or turn on UPnP in a router. Settings → Transfers → Check connection shows what is wrong."],e_mailbox:["No connection to the exchange server","The server that swaps addresses is not reachable. Check your internet. If it is blocked where you live, enter another ntfy server in Settings → Friends."],
+yourCode:"Your code",friendCode:"Friend's code",or:"or",regen:"New code",pasteBtn:"Paste",cmReply:"Reply",cmCopy:"Copy",cmEdit:"Edit",cmDel:"Delete",cmDelAll:"Delete for everyone",replyTo:"{n}",editing:"Editing message",edited:"edited",you:"You",friends:"Friends",frNone:"Add your first friend",frOnline:"{n} online",frAll:"{n} friends",addFriend:"Add friend",noFriends:"No friends yet",noFriendsText:"Add a friend once, then send messages and files in a tap and see when they are online.",fOnLan:"Online · same network",fOnNet:"Online · internet",fOff:"Offline",quickTexts:"Texts received by code",mineTag:"my device",
+msgPh:"Message…",attach:"Send files",sending:"Sending…",qWait:"Waiting for friend",retry:"Retry",copyText:"Copy text",delMsg:"Delete",fSent:"Sent",fGot:"Received",today:"Today",yday:"Yesterday",noMsgs:"No messages yet. Say hi!",attTitle:"Send to {n}?",sendBtn:"Send",sendTo:"Send to…",fNeedOnline:"Files need your friend to be online.",sendFail:"Can't send",e2_nofriend:"This friend is not in your list anymore.",e2_empty:"Type a message first.",e2_toolong:"The text is too long.",e2_busy:"Finish the current transfer first.",e2_nofiles:"Pick files first.",e2_unknown:"Something went wrong.",
+text:"Text",textPh:"Type or paste text…",pasteTxt:"Paste",chars:"characters",toFriend:"Send to a friend…",textMeta:"Text · {c} characters · up to {n} people at once",textSent:"Text delivered",textFrom:"Text from {n}",sendingTo:"Sending to {n}",
+addHint:"Add a friend once. After that you can message them and send files without codes.",addShow:"Show my code",addEnter:"Enter code",addGen:"Show my code",addGo:"Add friend",addOff:"Adding is turned off in Settings → Friends.",pairCodeHint:"Your friend types this code into the lower field of Friends → Add friend.",pairAsk:"{n} wants to be your friend",pairAskSub:"They will see when you are online and can send you messages and files.",pairWait:"Waiting for {n} to confirm…",pairDone:"{n} is now your friend",pairNo:"Request declined",pairNoSub:"No friend was added.",allow:"Allow",
+fsAuto:"Accept files automatically",fsAutoSub:"No question when this friend sends you files",fsHide:"Hide my online status",fsHideSub:"This friend sees you as offline",fsMine:"My own device",fsMineSub:"Mark a phone or PC of yours",fsClear:"Clear chat",fsRemove:"Remove friend",rmTitle:"Remove {n}?",rmText:"They disappear from your list, and you from theirs.",clrTitle:"Clear this chat?",clrText:"Messages are deleted on this device only.",
+tFriends:"Friends",frOn:"Friends",frOnSub:"Messages, online status and sending to friends",showOnline:"Show that I am online",showOnlineSub:"Off: friends always see you as offline",bgLbl:"Stay online in background",bgSub:"Android shows a small notification so friends can reach you",addMode:"Who can add me",amAsk:"Ask me",amAuto:"Anyone with code",amOff:"Nobody",am_askNote:"Whoever types your code has to be confirmed by you.",am_autoNote:"Whoever types your code becomes a friend at once. Use only on networks you trust.",am_offNote:"Your code can't be used to add you. You can still add others.",keepHist:"Keep message history",keepHistSub:"Stored only on this device",histDays:"Delete messages after",d1:"1 day",d7:"7 days",d30:"30 days",dInf:"Never",mailbox:"Internet status server (advanced)",mailboxHint:"Friends find each other over the internet through a public ntfy server; everything is encrypted. Enter your own ntfy address for more reliability. Empty = ntfy.sh. The public server only allows a few hundred messages a day.",clearAll:"Delete all messages",clrAllTitle:"Delete all messages?",
+e_offline:["Friend is offline","They can't be reached right now. Try again when they are online."],
+hFr:"Friends",hFr1:"Open Friends → Add friend: your own code is already there. Read it out, or type your friend's code below it.",hFr2:"After that you see who is online and can send text and files without codes.",hFr3:"On Android you can also use Share → P.I.B.U. in any app.",
+send:"Send",sendSub:"Share files with a short code",recv:"Receive",recvSub:"Enter a code from a friend",credit:"Made by PcDomDev",
+sendTitle:"Send files",pickHint:"Choose what to send.",files:"Files",folder:"Folder",dropHint:"Drag & drop works anywhere in the window",counting:"Counting…",clear:"Clear",createCode:"Create code",
+copy:"Copy",copied:"Copied",address:"Address",addrHint:"Can't find you? A friend can type this address:",waiting:"Waiting for friends…",stop:"Stop sharing",
+locked:"Too many wrong codes. New people can't join this code anymore.",shareMeta:"{f} · up to {n} people at once",
+recvTitle:"Receive files",recvHint:"Enter the code your friend sees.",saveTo:"Save to",change:"Change",manual:"Enter address manually",connect:"Connect",
+searching:"Looking for the sender…",connecting:"Connecting…",offerTitle:"{n} wants to send you files",accept:"Accept",decline:"Decline",cancel:"Cancel",
+receiving:"Receiving from {n}",pause:"Pause",resume:"Resume",pausedBy:"Paused by {n}",pausedMe:"Paused",ping:"ping {p} ms",eta:"{t} left",
+done:"Done",openFolder:"Open folder",back:"Back",
+st_offer:"Waiting for confirmation…",st_paused:"Paused",st_pausedMe:"Paused by you",st_done:"Done · {t}",
+cTitle:"Cancel receiving?",cText:"Delete what is already downloaded, or keep it?",cDel:"Delete downloaded",cKeep:"Keep downloaded",cCont:"Continue",
+pcTitle:"{n} cancelled the transfer",pcText:"Keep the part that was already received?",
+e_notfound:["Sender not found","Check the code and make sure you are on the same network (Radmin VPN). You can also enter the address manually."],
+e_badcode:["Wrong code","Check the code and try again."],e_declined:["Declined","The receiver declined the transfer."],
+e_cancelled:["Cancelled","The transfer was cancelled."],e_cancelledByPeer:["Cancelled by the other side","The transfer was stopped by your friend."],
+e_lost:["Connection lost","The transfer was interrupted. Try again."],e_disk:["Can't write to disk","Check free space and folder permissions."],
+e_port:["Can't start","All ports are busy. Close other P.I.B.U. windows."],e_nofiles:["Nothing to send","The selection has no readable files."],e_generic:["Something went wrong","Try again."],
+settings:"Settings",tProfile:"Profile",tLook:"Look",tTransfers:"Transfers",tHelp:"Help",name:"Your name",nameHint:"Your name and avatar are shown to the people you exchange files with.",
+avStyle:"Avatar",avI:"Initials",avG:"Pattern",avU:"Photo",avColor:"Color",avUpload:"Choose image…",
+language:"Language",theme:"Theme",dark:"Dark",light:"Light",accent:"Accent color",sounds:"Sounds",soundsSub:"Click and completion sounds",
+dlFolder:"Download folder",trayLbl:"Minimize to tray on close",traySub:"Closing the window keeps P.I.B.U. running: friends still see you online",notifyLbl:"Completion notification",notifySub:"Flash the taskbar and show a notice when done",
+savedNext:"Settings are saved next to the app.",notSaved:"Can't write next to the app, so settings last until you close it.",
+hSend:"Sending",hS1:"Press Send and choose files or a folder.",hS1b:"You can also drag files onto the window.",hS2:"Press Create code and give the code to friends. Up to 10 can receive at once.",hS3:"Each friend confirms on their side. You can pause or cancel each one separately.",
+hRecv:"Receiving",hR1:"Press Receive, paste the code and press Connect.",hR2:"Check the files, choose a folder and press Accept.",
+hNet:"Network",hN1:"Everyone must be on the same network: the same Wi-Fi, a phone hotspot or a VPN such as Radmin. The sender is found automatically.",hN3:"No shared Wi-Fi? Tap Create Wi-Fi network: other devices join it by scanning the code.",hN4:"With Internet connection on (Settings → Transfers) friends can also connect from different networks.",destReset:"Reset to Download/PIBU",hN2:"If it isn't found, press Address on the sender and type it under Enter address manually.",
+hSec:"Security",hX1:"Files are encrypted end to end with a key made from the code. Nothing goes through any server.",
+hKeys:"Shortcuts",hK1:"Mouse side buttons go back and forward. Esc closes dialogs.",
+glass:"Glass",dropHere:"Drop files to send",inSettings:"Change in Settings",notifySubA:"Show a notification when a transfer finishes",internetLbl:"Internet connection",internetSub:"Find friends outside your network. Public servers are used only to exchange addresses; files go directly and encrypted.",connectingNet:"Connecting over the internet…",via_tcp:"local network",via_p2p:"internet",diagLbl:"Drag and drop check",dropFail:"Couldn't read the dropped files. Use the Files or Folder button instead.",hsBtn:"Create Wi-Fi network",hsTitle:"Wi-Fi network is on",hsNet:"Network",hsPass:"Password",hsText:"Other devices: scan this code with the camera or join manually, then open P.I.B.U. and connect. This network has no internet.",hsStop:"Turn off network",hsClose:"Close",hsErr:"Couldn't create the network. Allow the permission and turn Wi-Fi on.",pickErr:"Can't open the file dialog. On Linux install zenity or kdialog.",ok:"OK",savedTo:"Saved to",testSpeed:"Test connection speed",testing:"Testing…",linkSpeed:"Link speed",diskTest:"Disk speed test",diskHint:"Writes a temporary file to the download folder to check how fast the disk is. If this is slow, the disk is the bottleneck.",run:"Run",diskErr:"Error",
+f1:"file",f2:"files",f5:"files",min:"min",sec:"s",h:"h"},
+ru:{sendBothHint:"Файлы и текст можно отправить вместе: напишите текст во вкладке «Текст», выберите файлы во вкладке «Файлы» и создайте один код.",textConnected:"Подключился…",textCopied:"Скопировал текст ✓",copiedBy:"{n} скопировал(а) текст ✓",limitedMsg:"Публичный сервер сообщений (ntfy.sh) не принимает сообщения: дневной лимит исчерпан. Друзья через интернет могут не видеть вас до завтра. Помогает свой сервер.",limitedBtn:"Настройки",someone:"Кто-то",deliveredTo:"Доставлено: {n}",textRecv:"Полученный текст",textFilesMeta:"Текст и {f} · до {n} человек одновременно",slowHint:"Медленно? Скорость задаёт самое слабое звено: ваша отдача или приём у другой стороны.",slowTips:"Советы",helpGuide:"Как пользоваться",helpConn:"Соединение",
+cnT1h:"От чего зависит скорость",cnT1:"Решает самое слабое звено: отдача (upload) отправителя или приём (download) получателя. Спидтест на телефоне в основном показывает приём, а отдача в мобильной сети часто всего 5-30 Мбит/с (0,6-4 МБ/с). 100 Мбит/с это максимум около 10 МБ/с.",
+cnT2h:"Один Wi-Fi быстрее всего",cnT2:"Если оба устройства в одном Wi-Fi, передача идёт внутри сети и упирается только в Wi-Fi и диски: часто 30-100 МБ/с. Точка доступа на телефоне, к которой подключён ПК, тоже подходит.",
+cnT3h:"Мобильный интернет и разные сети",cnT3:"Wi-Fi лучше мобильного интернета. Сядьте ближе к роутеру (5 ГГц быстрее 2,4 ГГц), избегайте слабого сигнала. Вечером обычно медленнее. Между разными сетями скорость равна меньшей из двух отдач.",
+cnT4h:"Уберите то, что тормозит",cnT4:"Отключите VPN, прокси, Radmin и Hamachi на время передачи. Поставьте на паузу облачную синхронизацию, торренты, видео и обновления на обоих устройствах. Windows: отключите энергосбережение Wi-Fi. Android: разрешите P.I.B.U. работать в фоне (без экономии батареи) и не гасите экран при больших передачах.",
+cnT5h:"Проверьте путь",cnT5:"Настройки → Передача → «Проверить соединение» покажет, возможно ли прямое соединение. Строгий NAT или CGNAT (типично для мобильного интернета) могут его блокировать или замедлять. Поможет включённый UPnP в роутере.",
+cnT6h:"Проверьте диск",cnT6:"Настройки → Передача → «Тест диска». Медленный диск, флешка или антивирус, сканирующий папку загрузок, ограничивают скорость: выберите другую папку.",
+cnT7:"Пауза и продолжение безопасны. Если скорость остаётся низкой, повторите позже или в другой сети.",bio:"О себе",bioPh:"Пара слов о вас",bioHint:"Это видят ваши друзья.",volume:"Громкость",netTitle:"Соединение",netCheck:"Проверить соединение",ncRun:"Проверяем…",ncMailbox:"Сервер обмена адресами",ncUdp:"Прямой (UDP) трафик",ncNat:"Тип сети",ncExt:"Публичный адрес",ncV6:"IPv6",ncUpnp:"Роутер открывает порты (UPnP)",ncYes:"Да",ncNo:"Нет",ncOk:"Работает",ncFail:"Недоступен",natopen:"Открытая",natcone:"Обычная домашняя сеть",natsymmetric:"Строгая (симметричная)",
+v_ok:"Прямые соединения должны работать.",v_v6:"Прямые соединения работают по IPv6, если он есть и у друга.",v_nomailbox:"Сервер обмена адресами недоступен. Проверьте интернет или укажите другой сервер в Настройки → Друзья.",v_noudp:"UDP-трафик не проходит (его блокирует файрвол или провайдер). Прямое соединение через интернет здесь не заработает.",v_cgnat:"Провайдер делит один публичный адрес между многими клиентами (типично для мобильного интернета). Прямые соединения работают, только если у другой стороны открытая сеть или роутер умеет открывать порты (UPnP).",v_symmetric:"Роутер выбирает новый порт для каждого соединения. Прямые соединения работают, только если у другой стороны открытая сеть или роутер умеет открывать порты (UPnP). Поможет включить UPnP в роутере.",
+e_p2p:["Не удалось соединиться напрямую","Отправитель найден, но сети не пропускают прямое соединение (строгий NAT, мобильный интернет или файрвол). Попробуйте другую сеть или включите UPnP в роутере. Настройки → Передача → «Проверить соединение» покажет, в чём дело."],e_mailbox:["Нет связи с сервером обмена","Сервер, через который обмениваются адресами, недоступен. Проверьте интернет. Если он заблокирован в вашей стране, укажите другой сервер ntfy в Настройки → Друзья."],
+yourCode:"Ваш код",friendCode:"Код друга",or:"или",regen:"Пересоздать код",pasteBtn:"Вставить",cmReply:"Ответить",cmCopy:"Копировать",cmEdit:"Редактировать",cmDel:"Удалить",cmDelAll:"Удалить у всех",replyTo:"{n}",editing:"Редактирование сообщения",edited:"изменено",you:"Вы",friends:"Друзья",frNone:"Добавьте первого друга",frOnline:"{n} в сети",frAll:"Друзей: {n}",addFriend:"Добавить друга",noFriends:"Друзей пока нет",noFriendsText:"Добавьте друга один раз — и отправляйте сообщения и файлы в одно касание, видя, когда он в сети.",fOnLan:"В сети · одна сеть",fOnNet:"В сети · интернет",fOff:"Не в сети",quickTexts:"Тексты по коду",mineTag:"моё устройство",
+msgPh:"Сообщение…",attach:"Отправить файлы",sending:"Отправка…",qWait:"Ждём друга",retry:"Повторить",copyText:"Копировать текст",delMsg:"Удалить",fSent:"Отправлено",fGot:"Получено",today:"Сегодня",yday:"Вчера",noMsgs:"Сообщений пока нет. Поздоровайтесь!",attTitle:"Отправить {n}?",sendBtn:"Отправить",sendTo:"Кому отправить…",fNeedOnline:"Для файлов друг должен быть в сети.",sendFail:"Не удалось отправить",e2_nofriend:"Этого друга больше нет в списке.",e2_empty:"Сначала введите сообщение.",e2_toolong:"Текст слишком длинный.",e2_busy:"Сначала завершите текущую передачу.",e2_nofiles:"Сначала выберите файлы.",e2_unknown:"Что-то пошло не так.",
+text:"Текст",textPh:"Введите или вставьте текст…",pasteTxt:"Вставить",chars:"символов",toFriend:"Отправить другу…",textMeta:"Текст · {c} симв. · до {n} человек одновременно",textSent:"Текст доставлен",textFrom:"Текст от {n}",sendingTo:"Отправка: {n}",
+addHint:"Добавьте друга один раз. Потом можно писать и отправлять файлы без кодов.",addShow:"Показать мой код",addEnter:"Ввести код",addGen:"Показать мой код",addGo:"Добавить друга",addOff:"Добавление выключено в Настройки → Друзья.",pairCodeHint:"Друг вводит этот код в нижнем поле: Друзья → Добавить друга.",pairAsk:"{n} хочет дружить",pairAskSub:"Он будет видеть, когда вы в сети, и сможет отправлять вам сообщения и файлы.",pairWait:"Ждём подтверждения от {n}…",pairDone:"{n} теперь ваш друг",pairNo:"Запрос отклонён",pairNoSub:"Друг не добавлен.",allow:"Разрешить",
+fsAuto:"Принимать файлы автоматически",fsAutoSub:"Без вопроса, когда этот друг присылает файлы",fsHide:"Скрыть мой статус",fsHideSub:"Этот друг видит вас не в сети",fsMine:"Моё устройство",fsMineSub:"Отметьте свой телефон или ПК",fsClear:"Очистить чат",fsRemove:"Удалить из друзей",rmTitle:"Удалить {n}?",rmText:"Друг пропадёт из вашего списка, а вы из его списка.",clrTitle:"Очистить чат?",clrText:"Сообщения удалятся только на этом устройстве.",
+tFriends:"Друзья",frOn:"Друзья",frOnSub:"Сообщения, статус «в сети» и отправка друзьям",showOnline:"Показывать, что я в сети",showOnlineSub:"Выкл: друзья всегда видят вас не в сети",bgLbl:"Оставаться в сети в фоне",bgSub:"Android покажет небольшое уведомление, чтобы друзья могли до вас достучаться",addMode:"Кто может добавить меня",amAsk:"Спрашивать",amAuto:"Любой с кодом",amOff:"Никто",am_askNote:"Каждого, кто ввёл ваш код, нужно подтвердить.",am_autoNote:"Тот, кто ввёл ваш код, сразу станет другом. Только для доверенных сетей.",am_offNote:"По вашему коду добавить вас нельзя. Других добавлять можно.",keepHist:"Хранить историю сообщений",keepHistSub:"Только на этом устройстве",histDays:"Удалять сообщения через",d1:"1 день",d7:"7 дней",d30:"30 дней",dInf:"Никогда",mailbox:"Сервер статуса в интернете (для опытных)",mailboxHint:"Друзья находят друг друга через публичный сервер ntfy, всё зашифровано. Свой адрес ntfy надёжнее. Пусто = ntfy.sh. Публичный сервер пропускает всего несколько сотен сообщений в сутки.",clearAll:"Удалить все сообщения",clrAllTitle:"Удалить все сообщения?",
+e_offline:["Друг не в сети","Сейчас до него не достучаться. Попробуйте, когда он будет в сети."],
+hFr:"Друзья",hFr1:"Откройте Друзья → Добавить друга: ваш код уже готов. Назовите его другу или введите код друга ниже.",hFr2:"Дальше видно, кто в сети, и можно слать текст и файлы без кодов.",hFr3:"На Android можно также нажать «Поделиться» → P.I.B.U. в любом приложении.",
+send:"Отправить",sendSub:"Поделиться файлами по короткому коду",recv:"Получить",recvSub:"Ввести код от друга",credit:"Сделано PcDomDev",
+sendTitle:"Отправка файлов",pickHint:"Выберите, что отправить.",files:"Файлы",folder:"Папка",dropHint:"Перетаскивание работает в любом месте окна",counting:"Подсчёт…",clear:"Очистить",createCode:"Создать код",
+copy:"Копировать",copied:"Скопировано",address:"Адрес",addrHint:"Не находит вас? Друг может ввести этот адрес:",waiting:"Ждём друзей…",stop:"Остановить раздачу",
+locked:"Слишком много неверных кодов. Новые люди больше не смогут подключиться по этому коду.",shareMeta:"{f} · до {n} человек одновременно",
+recvTitle:"Получение файлов",recvHint:"Введите код, который видит друг.",saveTo:"Сохранить в",change:"Изменить",manual:"Ввести адрес вручную",connect:"Подключиться",
+searching:"Ищем отправителя…",connecting:"Подключаемся…",offerTitle:"{n} хочет отправить вам файлы",accept:"Принять",decline:"Отклонить",cancel:"Отмена",
+receiving:"Получение от {n}",pause:"Пауза",resume:"Продолжить",pausedBy:"Пауза: {n}",pausedMe:"Пауза",ping:"пинг {p} мс",eta:"осталось {t}",
+done:"Готово",openFolder:"Открыть папку",back:"Назад",
+st_offer:"Ждём подтверждения…",st_paused:"Пауза",st_pausedMe:"Пауза (вы)",st_done:"Готово · {t}",
+cTitle:"Отменить получение?",cText:"Удалить уже скачанное или оставить?",cDel:"Удалить скачанное",cKeep:"Оставить скачанное",cCont:"Продолжить",
+pcTitle:"{n} отменил передачу",pcText:"Оставить уже полученную часть?",
+e_notfound:["Отправитель не найден","Проверьте код и что вы в одной сети (Radmin VPN). Можно также ввести адрес вручную."],
+e_badcode:["Неверный код","Проверьте код и попробуйте снова."],e_declined:["Отклонено","Получатель отклонил передачу."],
+e_cancelled:["Отменено","Передача отменена."],e_cancelledByPeer:["Отменено другой стороной","Передачу остановил друг."],
+e_lost:["Соединение потеряно","Передача прервана. Попробуйте снова."],e_disk:["Не удаётся записать на диск","Проверьте свободное место и права на папку."],
+e_port:["Не удалось запустить","Все порты заняты. Закройте другие окна P.I.B.U."],e_nofiles:["Нечего отправлять","В выбранном нет читаемых файлов."],e_generic:["Что-то пошло не так","Попробуйте снова."],
+settings:"Настройки",tProfile:"Профиль",tLook:"Вид",tTransfers:"Передача",tHelp:"Справка",name:"Ваше имя",nameHint:"Имя и аватар видят те, с кем вы обмениваетесь файлами.",
+avStyle:"Аватар",avI:"Инициалы",avG:"Узор",avU:"Фото",avColor:"Цвет",avUpload:"Выбрать изображение…",
+language:"Язык",theme:"Тема",dark:"Тёмная",light:"Светлая",accent:"Цвет акцента",sounds:"Звуки",soundsSub:"Звуки нажатий и завершения",
+dlFolder:"Папка загрузок",trayLbl:"Сворачивать в трей при закрытии",traySub:"Закрытие окна не завершает P.I.B.U.: друзья продолжают видеть вас в сети",notifyLbl:"Уведомление о завершении",notifySub:"Мигание на панели задач и сообщение",
+savedNext:"Настройки хранятся рядом с приложением.",notSaved:"Нельзя записать рядом с приложением: настройки сохранятся до закрытия.",
+hSend:"Отправка",hS1:"Нажмите «Отправить» и выберите файлы или папку.",hS1b:"Файлы можно также перетащить в окно.",hS2:"Нажмите «Создать код» и передайте код друзьям. Получать могут до 10 человек сразу.",hS3:"Каждый друг подтверждает у себя. Паузу и отмену можно делать для каждого отдельно.",
+hRecv:"Получение",hR1:"Нажмите «Получить», вставьте код и нажмите «Подключиться».",hR2:"Проверьте файлы, выберите папку и нажмите «Принять».",
+hNet:"Сеть",hN1:"Все должны быть в одной сети: в одном Wi-Fi, на точке доступа телефона или в VPN вроде Radmin. Отправитель находится автоматически.",hN3:"Нет общего Wi-Fi? Нажмите «Создать Wi-Fi сеть»: другие устройства подключатся, наведя камеру на код.",hN4:"При включённом подключении через интернет (Настройки → Передача) друзья могут подключаться и из разных сетей.",destReset:"Сбросить на Download/PIBU",hN2:"Если не нашёлся, нажмите «Адрес» у отправителя и введите его в «Ввести адрес вручную».",
+hSec:"Безопасность",hX1:"Файлы шифруются сквозным шифрованием, ключ делается из кода. Через сервера ничего не идёт.",
+hKeys:"Управление",hK1:"Боковые кнопки мыши: назад и вперёд. Esc закрывает окна.",
+glass:"Стекло",dropHere:"Отпустите файлы, чтобы отправить",inSettings:"Изменить в настройках",notifySubA:"Показывать уведомление, когда передача завершена",internetLbl:"Подключение через интернет",internetSub:"Поиск друзей вне вашей сети. Публичные серверы нужны только чтобы обменяться адресами, файлы идут напрямую и зашифрованы.",connectingNet:"Подключаемся через интернет…",via_tcp:"локальная сеть",via_p2p:"интернет",diagLbl:"Проверка перетаскивания",dropFail:"Не удалось получить перетащенные файлы. Используйте кнопки «Файлы» или «Папка».",hsBtn:"Создать Wi-Fi сеть",hsTitle:"Wi-Fi сеть включена",hsNet:"Сеть",hsPass:"Пароль",hsText:"Другие устройства: наведите камеру на код или подключитесь вручную, затем откройте P.I.B.U. и подключитесь. В этой сети нет интернета.",hsStop:"Выключить сеть",hsClose:"Закрыть",hsErr:"Не удалось создать сеть. Разрешите доступ и включите Wi-Fi.",pickErr:"Не удаётся открыть окно выбора файлов. На Linux установите zenity или kdialog.",ok:"OK",savedTo:"Сохранено в",testSpeed:"Проверить скорость соединения",testing:"Проверка…",linkSpeed:"Скорость канала",diskTest:"Проверка скорости диска",diskHint:"Записывает временный файл в папку загрузки и показывает скорость диска. Если она низкая, тормозит диск.",run:"Запустить",diskErr:"Ошибка",
+f1:"файл",f2:"файла",f5:"файлов",min:"мин",sec:"с",h:"ч"}
+};
+const ACCENTS=["#7C9CFF","#5EC6B8","#8BD17C","#F2C14E","#F28B6D","#E77FB1","#B08CFF","#4FB3FF"];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let set={lang:"",accent:"#7C9CFF",theme:"dark",name:"",dest:"",av:{k:"i",c:"#7C9CFF",d:""},sounds:true,tray:false,notify:true,friends:true,addMode:"ask",showOnline:true,keepHistory:true,historyDays:30,background:false,mailbox:"",bio:"",volume:70,tray:false};
+const TOGGLES=[["#t-sounds","sounds"],["#t-tray","tray"],["#t-notify","notify"],["#t-internet","internet"],["#t-friends","friends"],["#t-showOnline","showOnline"],["#t-background","background"],["#t-keepHistory","keepHistory"]];
+let lang="en",nav="home",cur="",saveOK="ok",last={s:{phase:"home"},sel:{}},hist=["home"],hi=0,lastDrop=null,lastDropErr=null,firstTick=true,modalKey="",pausedForModal=false;
+const CIRC=578.05;
+
+function tr(k,v){let s=T[lang][k]??T.en[k]??k;if(v)for(const a in v)s=s.split("{"+a+"}").join(v[a]);return s}
+function plural(n){if(lang!=="ru")return n===1?tr("f1"):tr("f2");const a=n%10,b=n%100;if(a===1&&b!==11)return tr("f1");if(a>=2&&a<=4&&(b<10||b>=20))return tr("f2");return tr("f5")}
+function bytes(n){const u=["B","KB","MB","GB","TB"];let i=0;n=n||0;while(n>=1024&&i<4){n/=1024;i++}return(i<2?Math.round(n):n.toFixed(n>=100?0:1))+" "+u[i]}
+function dur(s){s=Math.max(0,Math.round(s));if(s<60)return s+" "+tr("sec");const m=Math.floor(s/60);if(m<60)return m+" "+tr("min")+" "+(s%60)+" "+tr("sec");return Math.floor(m/60)+" "+tr("h")+" "+(m%60)+" "+tr("min")}
+function setText(el,v){if(el&&el.textContent!==v)el.textContent=v}
+function setHTML(el,v){if(el&&el.innerHTML!==v)el.innerHTML=v}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+/* ---------- sounds ---------- */
+let AC=null;
+function snd(kind){
+  if(!set.sounds)return;
+  const vol=Math.pow(Math.max(0,+(set.volume??70))/70,1.5);if(vol<=0)return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();
+    const t=AC.currentTime;
+    const tone=(f,st,d,v,type)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(v*vol,t+st+.012);g.gain.exponentialRampToValueAtTime(.0001,t+st+d);o.connect(g);g.connect(AC.destination);o.start(t+st);o.stop(t+st+d+.03)};
+    if(kind==="click")tone(640,0,.07,.035);
+    else if(kind==="ok"){tone(660,0,.2,.06);tone(880,.11,.2,.06);tone(1175,.22,.36,.06)}
+    else if(kind==="err"){tone(300,0,.24,.06,"triangle");tone(220,.13,.32,.06,"triangle")}
+  }catch(e){}
+}
+
+/* ---------- avatars ---------- */
+function lum(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16)+.7152*f((n>>8)&255)+.0722*f(n&255)}
+function hash(s){let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function avatar(av,name,size){
+  av=av||{k:"i",c:"#7C9CFF"};name=name||"?";const c=/^#[0-9a-f]{6}$/i.test(av.c)?av.c:"#7C9CFF";
+  if(av.k==="u"&&av.d&&av.d.startsWith("data:image/"))return'<span class="av" style="--s:'+size+'px"><img alt="" draggable="false" src="'+av.d+'"></span>';
+  if(av.k==="g"){let h=hash(name+c),cells="";for(let y=0;y<5;y++)for(let x=0;x<3;x++){h=Math.imul(h^(h>>>13),1274126177)>>>0;if(h&4){const r=(xx)=>'<rect x="'+xx+'" y="'+y+'" width="1" height="1" rx=".28" fill="'+c+'"/>';cells+=r(x)+(x<2?r(4-x):"")}}
+    return'<span class="av" style="--s:'+size+'px;background:color-mix(in srgb,'+c+' 16%,transparent)"><svg viewBox="-.5 -.5 6 6">'+cells+'</svg></span>'}
+  const w=name.trim().split(/\s+/).filter(Boolean),ini=((w[0]||"?")[0]+(w.length>1?w[1][0]:"")).toUpperCase();
+  return'<span class="av" style="--s:'+size+'px;background:'+c+';color:'+(lum(c)>.34?"#101319":"#fff")+'">'+esc(ini)+'</span>'
+}
+
+/* ---------- theme / language ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  $$("[data-t]").forEach(e=>setText(e,tr(e.dataset.t)));
+  $$("[data-tp]").forEach(e=>{e.placeholder=tr(e.dataset.tp)});
+  $$("#seg-lang button").forEach(b=>b.classList.toggle("on",b.dataset.v===lang));
+  setText($("#set-note"),tr(saveOK==="ok"?"savedNext":"notSaved"));
+  $("#back").setAttribute("aria-label",tr("back"));
+  if(window.tLang)window.tLang(lang);
+}
+function applyTheme(){
+  const r=document.documentElement;r.dataset.theme=set.theme;r.style.setProperty("--acc",set.accent);
+  r.style.setProperty("--acc-ink",lum(set.accent)>.34?"#101319":"#FFFFFF");
+  $$("#seg-theme button").forEach(b=>b.classList.toggle("on",b.dataset.v===set.theme));
+  let custom=true;$$("#sw button").forEach(b=>{const on=b.dataset.c.toLowerCase()===set.accent.toLowerCase();b.classList.toggle("on",on);if(on)custom=false});
+  $("#sw label").classList.toggle("on",custom);
+  if(window.tTheme)window.tTheme(set.theme!=="light");
+}
+function applyProfile(){
+  $("#me").innerHTML=avatar(set.av,set.name,34);
+  setHTML($("#av-big"),avatar(set.av,set.name,72));
+  $$("#seg-av button").forEach(b=>b.classList.toggle("on",b.dataset.v===set.av.k));
+  $("#av-color-sec").style.display=set.av.k==="u"?"none":"";
+  $("#av-up-sec").style.display=set.av.k==="u"?"":"none";
+  let custom=true;$$("#sw-av button").forEach(b=>{const on=b.dataset.c.toLowerCase()===(set.av.c||"").toLowerCase();b.classList.toggle("on",on);if(on)custom=false});
+  $("#sw-av label").classList.toggle("on",custom&&set.av.k!=="u");
+  TOGGLES.forEach(([s,k])=>{$(s).classList.toggle("on",!!set[k]);$(s).setAttribute("aria-checked",!!set[k])});
+  setText($("#dest-p3"),"\u202A"+pretty(set.dest));
+  $$("#seg-addmode button").forEach(b=>b.classList.toggle("on",b.dataset.v===(set.addMode||"ask")));
+  $$("#seg-days button").forEach(b=>b.classList.toggle("on",+b.dataset.v===(+set.historyDays||0)));
+  setText($("#addmode-note"),tr("am_"+(set.addMode||"ask")+"Note"));
+  const vs=$("#set-volume");vs.value=set.volume??70;vs.style.setProperty("--p",(set.volume??70)+"%");vs.disabled=!set.sounds;setText($("#vol-val"),(set.volume??70)+"%");
+  $("#seg-days").style.opacity=set.keepHistory?"":".4";
+}
+let pt=null;
+const pretty=d=>(d&&d.startsWith("content://"))?(set.destName||"…"):(d||"");
+async function persist(){clearTimeout(pt);pt=setTimeout(async()=>{try{saveOK=await window.tSave(JSON.stringify(set))}catch(e){}setText($("#set-note"),tr(saveOK==="ok"?"savedNext":"notSaved"));if(window.tIcon)window.tIcon(set.accent)},250)}
+
+/* ---------- navigation ---------- */
+function show(id){
+  if(cur===id)return;const prev=cur;cur=id;
+  $$(".screen").forEach(s=>{const on=s.id==="s-"+id;s.classList.toggle("on",on);s.classList.toggle("left",!on&&s.id==="s-"+prev)});
+  syncBack();
+}
+function navTo(n,push=true){if(n===nav)return;nav=n;if(push){hist=hist.slice(0,hi+1);hist.push(n);hi=hist.length-1}render(last)}
+function clearRecv(){$("#code-in").value="";$("#addr-in").value="";$("#addr-box").classList.remove("on")}
+async function endSession(){await window.tCancel();last={...last,s:{phase:"home"}}} // what we show until the next poll
+async function goBack(){if(nav==="addf"&&last.s.phase==="pair"){addAuto=true;await endSession()}if(last.s.phase!=="home")return;if(hi>0){if(nav==="send"){await window.tClear();$("#send-text").value=""}if(nav==="recv")clearRecv();hi--;nav=hist[hi];render(last)}}
+const isOn=id=>$(id).classList.contains("on");
+function overlayOpen(){return isOn("#hs")||isOn("#modal")||isOn("#sheet")||isOn("#fpick")||isOn("#fset")}
+// back button, side mouse button, Esc and Android back all end up here: close the top layer first
+function backAction(){
+  if(isOn("#hs")){$("#hs").classList.remove("on");return true}
+  if(isOn("#modal")){if(modalKey==="peer")return true;if(modalKey==="cancel")$("#m-b").lastChild.click();else closeModal();return true}
+  if(isOn("#fpick")){$("#fpick").classList.remove("on");return true}
+  if(isOn("#fset")){$("#fset").classList.remove("on");return true}
+  if(isOn("#sheet")){$("#sheet").classList.remove("on");return true}
+  if((last.s.phase==="home"||nav==="addf"&&last.s.phase==="pair")&&nav!=="home"){goBack();return true}
+  return false}
+function goFwd(){if(last.s.phase!=="home")return;if(hi<hist.length-1){hi++;nav=hist[hi];render(last)}}
+function resetNav(){nav="home";hist=["home"];hi=0;clearRecv();$("#send-text").value="";sendMode="files";friendSendFrom=""}
+
+/* ---------- modal ---------- */
+function openModal(key,title,text,btns){
+  if(modalKey===key)return;modalKey=key;
+  setText($("#m-t"),title);setText($("#m-p"),text);
+  const b=$("#m-b");b.innerHTML="";
+  btns.forEach(x=>{const e=document.createElement("button");e.className="btn "+(x.cls||"ghost");e.textContent=x.label;e.onclick=()=>{closeModal();x.fn&&x.fn()};b.appendChild(e)});
+  $("#modal").classList.add("on");
+}
+function closeModal(){modalKey="";$("#modal").classList.remove("on")}
+
+/* ---------- rendering ---------- */
+let shownCode="";
+function renderCode(c){
+  if(c===shownCode)return;shownCode=c;const el=$("#code");el.innerHTML="";const[a,b]=c.split("-");
+  const grp=(s,o)=>{const g=document.createElement("div");g.className="g";[...s].forEach((ch,i)=>{const sp=document.createElement("span");sp.className="c";sp.textContent=ch;sp.style.animationDelay=((i+o)*55)+"ms";g.appendChild(sp)});return g};
+  el.appendChild(grp(a||"",0));const d=document.createElement("span");d.className="dash";d.textContent="–";el.appendChild(d);el.appendChild(grp(b||"",4));
+}
+function errText(key){return T[lang]["e_"+key]||T.en["e_"+key]||T[lang].e_generic}
+const PAUSE='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>';
+const PLAY='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+const XIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+function peerInfo(p){
+  if(p.phase==="offer")return tr("st_offer");
+  if(p.phase==="offer"&&last.s.textN>0&&!last.s.files)return tr("textConnected");
+  if(p.phase==="done")return last.s.textN>0&&!last.s.files?tr(p.copied?"textCopied":"textSent"):bytes(p.total)+" · "+dur(p.elapsed);
+  if(p.phase==="error"){const e=errText(p.errKey);return e[0]}
+  if(p.paused)return p.pausedBy==="me"?tr("st_pausedMe"):tr("st_paused");
+  const pr=p.total>0?Math.floor(p.done/p.total*100):0;
+  let s=pr+"% · "+bytes(p.speed)+"/s";
+  if(p.speed>1)s+=" · "+tr("eta",{t:dur((p.total-p.done)/p.speed)});
+  if(p.rtt>0)s+=" · "+tr("ping",{p:Math.round(p.rtt)});
+  if(p.via)s+=" · "+tr("via_"+p.via);
+  return s;
+}
+function renderShare(s){
+  const toM=!!s.to;
+  $("#sh-code").style.display=toM?"none":"";$("#sh-btns").style.display=toM?"none":"";$("#sh-to").style.display=toM?"":"none";
+  if(toM)setText($("#sh-to-t"),tr("sendingTo",{n:s.to}));else if(s.code)renderCode(s.code);
+  const fb=s.files+" "+plural(s.files)+" · "+bytes(s.total);
+  setText($("#share-meta"),s.textN>0&&s.files>0?tr("textFilesMeta",{f:fb,n:10}):s.textN>0?tr("textMeta",{c:s.textN,n:10}):toM?fb:tr("shareMeta",{f:fb,n:10}));
+  const h=(s.addrs||[]).slice(0,3).map(a=>'<span class="addr" data-copy="'+esc(a)+'">'+esc(a)+'</span>').join(" ");
+  setHTML($("#addrs"),h);
+  $("#locked").style.display=s.locked?"":"none";
+  const box=$("#peers"),peers=s.peers||[];
+  const ids=new Set(peers.map(p=>"pr-"+p.id));[...box.children].forEach(c=>{if(!ids.has(c.id))c.remove()});
+  $("#nopeers").style.display=peers.length||s.locked||toM?"none":"";
+  peers.forEach(p=>{
+    let row=document.getElementById("pr-"+p.id);
+    if(!row){row=document.createElement("div");row.className="peer";row.id="pr-"+p.id;
+      row.innerHTML='<span class="avs"></span><div class="pmain"><div class="pname"></div><div class="pbar"><i></i></div><div class="pinfo"></div></div><span class="chk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="pact"><button class="ib pp" data-id="'+p.id+'" data-act="pause"></button><button class="ib" data-id="'+p.id+'" data-act="cancel" aria-label="Cancel">'+XIC+'</button></div>';
+      box.appendChild(row)}
+    const key=(p.name||"")+JSON.stringify(p.av||{});
+    if(row.dataset.k!==key){row.dataset.k=key;row.querySelector(".avs").innerHTML=avatar(p.av,p.name||"?",44)}
+    setText(row.querySelector(".pname"),p.name||tr("someone"));
+    const pr=p.phase==="done"?100:(p.total>0?p.done/p.total*100:0);
+    const bar=row.querySelector(".pbar");row.querySelector(".pbar i").style.width=pr+"%";
+    bar.className="pbar"+(p.phase==="transfer"&&!p.paused?" live":"")+(p.paused?" paused":"")+(p.phase==="error"?" bad":"");
+    const fin=p.phase==="done";bar.style.display=fin?"none":"";row.querySelector(".chk").style.display=fin?"grid":"none";
+    setText(row.querySelector(".pinfo"),peerInfo(p));
+    const act=row.querySelector(".pact"),live=p.phase==="transfer"||p.phase==="offer";
+    act.style.display=live?"flex":"none";
+    const pp=row.querySelector(".pp");pp.style.display=p.phase==="transfer"?"":"none";
+    const st=p.paused?"p":"r";if(pp.dataset.st!==st){pp.dataset.st=st;pp.innerHTML=p.paused?PLAY:PAUSE;pp.setAttribute("aria-label",tr(p.paused?"resume":"pause"))}
+  });
+  const got=peers.find(p=>p.phase==="done"),txtOnly=s.textN>0&&!s.files;
+  $("#sh-ok").style.display=txtOnly&&got?"":"none";setText($("#sh-ok"),got?tr(got.copied?"copiedBy":"deliveredTo",{n:got.name||tr("someone")}):"");
+  peers.forEach(p=>{if(p.copied&&!copiedSeen[p.id]){copiedSeen[p.id]=1;snd("ok")}});
+  setText($("#stop"),toM?(peers.length&&peers.every(p=>p.phase==="done"||p.phase==="error")?tr("done"):tr("cancel")):tr("stop"));
+}
+function renderOffer(s,p){
+  setHTML($("#av-offer"),avatar(p.av,p.name,76));
+  setText($("#offer-title"),tr("offerTitle",{n:p.name||"?"}));
+  setText($("#offer-sub"),s.files+" "+plural(s.files)+" · "+bytes(s.total));
+  setText($("#offer-items"),(s.items||[]).join(", ")+(s.nItems>(s.items||[]).length?" +"+(s.nItems-s.items.length):""));
+  setText($("#offer-ping"),(p.rtt>0?tr("ping",{p:Math.round(p.rtt)}):"")+(p.via?" · "+tr("via_"+p.via):""));
+  setText($("#dest-p2"),"\u202A"+pretty(set.dest));
+  const b=$("#speed-btn"),r=$("#speed-res");
+  b.disabled=p.test==="running";
+  if(p.test==="running")r.textContent=tr("testing");
+  else if(p.test==="done")r.textContent=tr("linkSpeed")+": "+p.testMBps.toFixed(1)+" MB/s · "+Math.round(p.testMBps*8)+" Mbit/s";
+  else r.textContent="";
+}
+function renderXfer(s,p){
+  const pr=p.total>0?p.done/p.total:1;
+  setText($("#pct"),String(Math.floor(pr*100)));$("#ring").style.strokeDashoffset=CIRC*(1-pr);
+  $("#ring-box").classList.toggle("paused",p.paused);
+  setHTML($("#x-av"),avatar(p.av,p.name,34));
+  setText($("#x-peer"),tr("receiving",{n:p.name||"?"}));
+  setText($("#x-speed"),p.paused?"—":bytes(p.speed)+"/s");
+  setText($("#x-eta"),!p.paused&&p.speed>1?tr("eta",{t:dur((p.total-p.done)/p.speed)}):"");
+  setText($("#x-ping"),(p.rtt>0?tr("ping",{p:Math.round(p.rtt)}):"")+(p.via?" · "+tr("via_"+p.via):""));
+  setText($("#x-state"),p.paused?(p.pausedBy==="me"?tr("pausedMe"):tr("pausedBy",{n:p.name})):"");
+  setText($("#x-cur"),p.cur||"");setText($("#x-bytes"),bytes(p.done)+" / "+bytes(p.total));
+  const st=p.paused?"p":"r";const b=$("#x-pause");
+  if(b.dataset.st!==st){b.dataset.st=st;b.innerHTML=(p.paused?PLAY:PAUSE)+"<span>"+tr(p.paused?"resume":"pause")+"</span>"}
+}
+const prevPhase={};
+function sounds(d){
+  const s=d.s,role=s.role;
+  (s.peers||[]).forEach(p=>{const k=role+p.id,was=prevPhase[k];prevPhase[k]=p.phase;
+    if(was&&was!==p.phase){if(p.phase==="done")snd("ok");else if(p.phase==="error"&&p.errKey!=="cancelled")snd("err")}});
+}
+function render(d){
+  last=d;const s=d.s,sel=d.sel||{};fr=d.fr||fr;
+  if(firstTick){lastDrop=d.drop;firstTick=false}
+  else if(d.drop!==lastDrop){lastDrop=d.drop;if(s.phase==="home"&&nav!=="send"){if(nav==="chat"&&friendById(chatId)&&chatId!=="_")attachWait=Date.now();else navTo("send")}}
+  if(lastDropErr===null)lastDropErr=d.dropErr||0;else if((d.dropErr||0)!==lastDropErr){lastDropErr=d.dropErr;openModal("df",tr("dropFail"),"",[{label:tr("ok"),cls:"primary"}])}
+  setText($("#diag"),"JS drops "+diag.js+" (files "+diag.files+") · host calls "+(d.dropCalls||0)+" (paths "+(d.dropLast||0)+")"+(diag.err?" · "+diag.err:""));
+  sounds(d);
+  if(s.phase!=="share"){if($("#peers").firstChild)$("#peers").innerHTML="";shownCode=""}
+  {const dk=d.disk||{};setText($("#disk-res"),dk.state==="running"?tr("testing"):dk.state==="done"?Math.round(dk.mbps)+" MB/s":dk.state==="error"?tr("diskErr"):"—");$("#disk-btn").disabled=dk.state==="running"}
+  if(s.phase!=="recv"||!(s.peers&&s.peers[0]&&["transfer","cancelAsk"].includes(s.peers[0].phase)))if(modalKey==="cancel"||modalKey==="peer")closeModal();
+  switch(s.phase){
+    case"share":show("share");renderShare(s);break;
+    case"text":show("msg");setText($("#msg-from"),tr("textRecv"));setText($("#msg-text"),s.text||"");break;
+    case"pair":show("addf");renderPair(s);break;
+    case"searching":show("busy");setText($("#busy-txt"),tr("searching"));break;
+    case"connecting":show("busy");setText($("#busy-txt"),tr(s.net==="internet"?"connectingNet":"connecting"));break;
+    case"recv":{const p=(s.peers&&s.peers[0])||{phase:"offer"};
+      if(p.phase==="offer"){show("offer");renderOffer(s,p)}
+      else if(p.phase==="transfer"||p.phase==="cancelAsk"){show("xfer");renderXfer(s,p);
+        if(p.phase==="cancelAsk")openModal("peer",tr("pcTitle",{n:p.name||"?"}),tr("pcText"),[{label:tr("cKeep"),cls:"primary",fn:()=>window.tDecide(1,false)},{label:tr("cDel"),cls:"danger",fn:()=>window.tDecide(1,true)}])}
+      else if(p.phase==="done"){show("done");setText($("#done-sub"),bytes(s.total)+" · "+dur(p.elapsed)+" · "+bytes(p.elapsed>0?s.total/p.elapsed:0)+"/s");setText($("#done-path"),tr("savedTo")+": "+pretty(s.dest||set.dest));$("#open").style.display=""}
+      else{show("err");const e=errText(p.errKey);setText($("#err-t"),e[0]);setText($("#err-m"),e[1]+((p.errKey==="generic"||p.errKey==="disk")&&p.errMsg?"\n"+p.errMsg:""))}
+      break}
+    case"error":{show("err");const e=errText(s.errKey);setText($("#err-t"),e[0]);setText($("#err-m"),e[1]+((s.errKey==="notfound"||s.errKey==="generic"||s.errKey==="p2p")&&s.errMsg?"\n"+s.errMsg:""));
+      if(s.errKey==="notfound")$("#addr-box").classList.add("on");break}
+    default:
+      if(nav==="send"){show("send");renderSend(sel)}else if(nav==="recv"){show("recv");setText($("#dest-p"),"\u202A"+pretty(set.dest))}
+      else if(nav==="friends"){show("friends");renderFriends()}else if(nav==="chat"){show("chat");renderChat(sel)}else if(nav==="addf"){show("addf");renderAddIdle()}else show("home");
+  }
+  renderFriendsTile();syncBack();
+  ["offer","done"].forEach(k=>{$("#"+k+"-text").style.display=s.text&&s.phase!=="text"?"":"none";setText($("#"+k+"-text-b"),s.phase!=="text"?(s.text||""):"")});
+  updateSlow(s);
+  if(nav!=="addf"&&s.phase!=="pair")addAuto=false;
+  if(s.phase!=="pair")pairState="";
+}
+function renderSel(sel){
+  const has=(sel.paths||[]).length>0;$("#selbox").style.display=has?"":"none";$("#create").disabled=!has||sel.scanning;
+  if(!has){$("#sel-list").dataset.k="";return}
+  const names=sel.names||[],key=names.join("\n");
+  if($("#sel-list").dataset.k!==key){$("#sel-list").dataset.k=key;
+    $("#sel-list").innerHTML=names.map((n,i)=>'<div class="row"><span class="n"></span><button class="x" data-i="'+i+'" aria-label="x">'+XIC+'</button></div>').join("");
+    $$("#sel-list .n").forEach((e,i)=>e.textContent=names[i])}
+  setText($("#sel-meta"),sel.scanning?tr("counting"):sel.files+" "+plural(sel.files)+" · "+bytes(sel.bytes));
+}
+let lastRaw="";
+async function tick(){try{const raw=await window.tState();if(raw!==lastRaw){lastRaw=raw;render(JSON.parse(raw))}
+  updateSlow(last.s);
+  if(!document.hidden&&last.s.phase==="home"&&(nav==="friends"||nav==="chat"||isOn("#fpick")))pulse(); // keeps "online" fresh while the list is on screen
+  if(window.__android&&window.PibuAndroid&&window.PibuAndroid.takeShare&&last.s.phase==="home"){const r=window.PibuAndroid.takeShare();if(r)onShare(JSON.parse(r))}}catch(e){}}
+function onShare(r){ // something was shared to this app from another Android app
+  if(r.text){sendMode="text";$("#send-text").value=String(r.text).slice(0,100000)}else sendMode="files";
+  if(nav!=="send"){hist=["home","send"];hi=1;nav="send"}render(last)}
+function loop(){const busy=last.s&&last.s.phase!=="home";setTimeout(async()=>{if(!document.hidden)await tick();loop()},document.hidden?1500:(busy?200:450))}
+
+
+/* ---------- friends & messages ---------- */
+let fr={on:true,list:[],seq:0,online:0},chatId="",chatSeq=-1,loadingChat=false,curMsgs=[],attachWait=0,sendMode="files",friendSendFrom="",lastWatch=0,prevUnread=-1,pairState="",shownPCode="";
+const API=async(n,...a)=>{try{const r=await window.tApi(n,JSON.stringify(a));return typeof r==="string"?(r?JSON.parse(r):{}):(r||{})}catch(e){return{}}};
+const COPYIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+const CHECKIC='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const FILEIC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+const friendById=id=>id==="_"?{id:"_",name:tr("quickTexts"),av:{k:"g",c:set.accent},quick:true}:(fr.list||[]).find(f=>f.id===id);
+function pulse(){if(Date.now()-lastWatch>5000){lastWatch=Date.now();API("watch")}}
+function syncBack(){$("#back").classList.toggle("on",["send","recv","friends","chat"].includes(cur)&&last.s.phase==="home"||cur==="addf"&&["home","pair"].includes(last.s.phase))}
+const dotted=f=>'<span class="avw">'+avatar(f.av,f.name,46)+(f.quick?"":'<i class="sdot'+(f.online?" on":"")+'"></i>')+'</span>';
+const stat=f=>f.online?tr(f.via==="lan"?"fOnLan":"fOnNet"):tr("fOff");
+function errModal(k){openModal("ef",tr("sendFail"),tr("e2_"+k)||tr("e2_unknown"),[{label:tr("ok"),cls:"primary"}])}
+function toFriends(){hist=["home","friends"];hi=1;nav="friends";render(last)}
+function restoreChat(id){hist=["home","friends","chat"];hi=2;nav="chat";chatId=id;chatSeq=-1;render(last)}
+function openChat(id){chatId=id;chatSeq=-1;replyTo=null;editing="";navTo("chat")}
+
+function renderFriendsTile(){
+  const t=$("#go-friends");t.style.display=fr.on?"":"none";
+  const list=fr.list||[],n=list.length,un=list.reduce((a,f)=>a+(f.unread||0),0);
+  setText($("#fr-sub"),n?(fr.online?tr("frOnline",{n:fr.online}):tr("frAll",{n})):tr("frNone"));
+  const b=$("#fr-badge");b.classList.toggle("on",un>0);setText(b,un>99?"99+":String(un));
+  if(prevUnread>=0&&un>prevUnread)snd("ok");prevUnread=un;
+}
+function renderFriends(){
+  pulse();
+  const list=fr.list||[],all=[];
+  list.forEach(f=>all.push(f));
+  $("#f-empty").style.display=all.length?"none":"";$("#f-list").style.display=all.length?"":"none";
+  setText($("#f-sub"),list.length?(fr.online?tr("frOnline",{n:fr.online}):tr("frAll",{n:list.length})):"");
+  $("#f-limited").style.display=fr.limited?"":"none";
+  setHTML($("#f-list"),all.map(f=>'<button class="frow" data-fid="'+esc(f.id)+'">'+dotted(f)+'<div class="fmain"><div class="fname">'+esc(f.name)+(f.mine?' <span class="note">· '+esc(tr("mineTag"))+'</span>':"")+'</div>'+(f.quick?"":'<div class="fsub'+(f.online?" on":"")+'">'+esc(stat(f))+'</div>')+(f.last?'<div class="fsub pv">'+esc(f.last)+'</div>':"")+'</div>'+(f.unread?'<span class="ubadge">'+f.unread+'</span>':"")+'</button>').join(""));
+}
+const hhmm=ts=>{const d=new Date(ts*1000);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+function dayLabel(ts){const d=new Date(ts*1000),n=new Date(),a=new Date(d.getFullYear(),d.getMonth(),d.getDate()),b=new Date(n.getFullYear(),n.getMonth(),n.getDate()),k=Math.round((b-a)/864e5);
+  return k===0?tr("today"):k===1?tr("yday"):d.toLocaleDateString(lang==="ru"?"ru-RU":"en-US",{day:"numeric",month:"long"})}
+function bub(m){
+  const out=m.dir==="out";
+  if(m.kind==="file")return'<div class="bub file'+(out?" out":"")+'" data-mid="'+esc(m.id)+'"><span class="fi">'+FILEIC+'</span><div style="min-width:0"><div class="t" style="max-height:none">'+esc(m.name||"")+'</div><div class="m"><span>'+esc(tr(out?"fSent":"fGot"))+' · '+m.n+' '+plural(m.n)+' · '+bytes(m.size)+' · '+hhmm(m.ts)+'</span><button class="cp" data-menu="'+esc(m.id)+'" aria-label="Menu">⋯</button></div></div></div>';
+  let st="";
+  if(out){if(m.st==="sent")st='<span class="ok">'+CHECKIC+'</span>';
+    else if(m.st==="queued")st='<span class="wait">'+esc(tr("qWait"))+'</span><button class="cp" data-retry="'+esc(m.id)+'">'+esc(tr("retry"))+'</button>';
+    else st='<span>'+esc(tr("sending"))+'</span>'}
+  const q=m.rq?'<div class="qt">'+esc(m.rq)+'</div>':"";
+  return'<div class="bub'+(out?" out":"")+'" data-mid="'+esc(m.id)+'">'+q+'<div class="t">'+esc(m.text||"")+'</div><div class="m"><span>'+hhmm(m.ts)+(m.ed?' · <span class="ed">'+esc(tr("edited"))+'</span>':"")+'</span><span class="sp2"></span>'+st+'<button class="cp" data-cp="'+esc(m.id)+'" aria-label="'+esc(tr("copyText"))+'">'+COPYIC+'</button><button class="cp" data-menu="'+esc(m.id)+'" aria-label="Menu">⋯</button></div></div>';
+}
+function drawMsgs(){
+  const box=$("#c-msgs"),near=box.scrollHeight-box.scrollTop-box.clientHeight<80,first=box.dataset.id!==chatId;
+  let h='<div class="sp"></div>',day="";
+  if(!curMsgs.length)h+='<div class="empty"><p>'+esc(tr("noMsgs"))+'</p></div>';
+  curMsgs.forEach(m=>{const dl=dayLabel(m.ts);if(dl!==day){day=dl;h+='<div class="day">'+esc(dl)+'</div>'}h+=bub(m)});
+  box.innerHTML=h;box.dataset.id=chatId;
+  if(near||first)box.scrollTop=box.scrollHeight;
+}
+async function loadChat(){
+  loadingChat=true;const id=chatId,seq=fr.seq;
+  try{const r=await API("chat",id);if(id===chatId){curMsgs=r.msgs||[];chatSeq=seq;drawMsgs()}}finally{loadingChat=false}
+}
+function renderFset(){
+  const f=friendById(chatId);if(!f||f.quick){$("#fset").classList.remove("on");return}
+  setHTML($("#fs-av"),avatar(f.av,f.name,44));setText($("#fs-name"),f.name);setText($("#fs-bio"),f.bio||"");$("#fs-bio").style.display=f.bio?"":"none";
+  [["#fs-auto","auto"],["#fs-hide","hide"],["#fs-mine","mine"]].forEach(([q,k])=>{$(q).classList.toggle("on",!!f[k]);$(q).setAttribute("aria-checked",!!f[k])});
+}
+function renderChat(sel){
+  pulse();
+  const f=friendById(chatId);
+  if(!f){toFriends();return}
+  setHTML($("#c-av"),dotted(f));setText($("#c-name"),f.name);
+  setText($("#c-status"),f.quick?"":stat(f));$("#c-status").classList.toggle("on",!!f.online);
+  $("#c-more").style.display=f.quick?"none":"";$("#s-chat .composer").style.display=f.quick?"none":"";
+  $("#c-send").disabled=!$("#c-text").value.trim();
+  setText($("#c-bio"),f.bio||"");$("#c-bio").style.display=f.bio?"":"none";
+  if(chatSeq!==fr.seq&&!loadingChat)loadChat();
+  if(isOn("#fset"))renderFset();
+  if(attachWait&&Date.now()-attachWait<120000&&(sel.paths||[]).length&&!sel.scanning&&!f.quick){
+    attachWait=0;
+    openModal("att",tr("attTitle",{n:f.name}),sel.files+" "+plural(sel.files)+" · "+bytes(sel.bytes),[
+      {label:tr("sendBtn"),cls:"primary",fn:async()=>{const r=await API("sendFiles",chatId);if(r.err)errModal(r.err);else friendSendFrom=chatId;tick()}},
+      {label:tr("cancel"),fn:async()=>{await window.tClear();tick()}}]);
+  }
+}
+function sendContent(sel){const nf=(sel.paths||[]).length,txt=$("#send-text").value.trim();return{nf,txt,files:nf>0&&!sel.scanning,any:(nf>0&&!sel.scanning)||txt.length>0}}
+function renderSend(sel){
+  const c=sendContent(sel);
+  $$("#seg-send button").forEach(b=>b.classList.toggle("on",b.dataset.v===sendMode));
+  const fb=$('#seg-send [data-v="files"]'),tb=$('#seg-send [data-v="text"]');
+  setText(fb,tr("files")+(c.nf?" · "+c.nf:""));setText(tb,tr("text")+(c.txt?" ●":"")); // what is in the other tab stays visible
+  $("#pane-files").style.display=sendMode==="files"?"":"none";$("#pane-text").style.display=sendMode==="text"?"":"none";
+  renderSel(sel);
+  const v=$("#send-text").value;
+  if(sendMode==="text")setText($("#text-meta"),[...v].length+" "+tr("chars"));
+  $("#create").disabled=!c.any;
+  const tf=$("#to-friend");tf.style.display=(fr.on&&(fr.list||[]).length)?"":"none";tf.disabled=!c.any;
+}
+function openFpick(){
+  const files=sendContent(last.sel||{}).files;
+  setHTML($("#fpick-list"),(fr.list||[]).map(f=>{const dis=files&&!f.online;
+    return'<button class="frow" data-pick="'+esc(f.id)+'"'+(dis?' disabled style="opacity:.45"':"")+'>'+dotted(f)+'<div class="fmain"><div class="fname">'+esc(f.name)+'</div><div class="fsub'+(f.online?" on":"")+'">'+esc(stat(f))+'</div></div></button>'}).join(""));
+  setText($("#fpick-note"),files?tr("fNeedOnline"):"");
+  $("#fpick").classList.add("on");pulse();
+}
+let addAuto=false,pairFrom=false;
+function autoHost(){ // opening the screen shows a fresh code of our own, ready to be read out
+  if(addAuto)return;addAuto=true;if(set.addMode!=="off")API("pairHost").then(()=>tick())}
+function showAddMain(){
+  $("#addf-main").style.display="";$("#addf-live").style.display="none";
+  const off=set.addMode==="off";$("#pcode-off").style.display=off?"":"none";$("#pcode-wrap").style.display=off?"none":"";$("#pcode-btns").style.display=off?"none":"";}
+function renderAddIdle(){showAddMain();autoHost()}
+function renderPCode(c){
+  if(c===shownPCode)return;shownPCode=c;const el=$("#pcode");el.innerHTML="";const[a,b]=c.split("-");
+  const grp=(t,o)=>{const g=document.createElement("div");g.className="g";[...t].forEach((ch,i)=>{const sp=document.createElement("span");sp.className="c";sp.textContent=ch;sp.style.animationDelay=((i+o)*55)+"ms";g.appendChild(sp)});return g};
+  el.appendChild(grp(a||"",0));const d=document.createElement("span");d.className="dash";d.textContent="–";el.appendChild(d);el.appendChild(grp(b||"",4));
+}
+function renderPair(s){
+  const p=s.pair||{};
+  const key=p.role==="host"?(p.phase==="wait"?"host":p.phase):(p.phase==="wait"?"jwait":p.phase);
+  if(key==="host"){showAddMain();renderPCode(p.code||"")}
+  else{$("#addf-main").style.display="none";$("#addf-live").style.display="flex";
+    $$("#addf-live .pw").forEach(e=>{e.style.display=e.dataset.st===key?"flex":"none"})}
+  setHTML($("#pair-av-ask"),avatar(p.av,p.name,76));setText($("#pair-name-ask"),tr("pairAsk",{n:p.name||"?"}));
+  setText($("#pair-bio-ask"),p.bio||"");$("#pair-bio-ask").style.display=p.bio?"":"none";
+  setText($("#pair-wait-t"),p.name?tr("pairWait",{n:p.name}):tr("connecting"));
+  setHTML($("#pair-av-done"),avatar(p.av,p.name,76));setText($("#pair-done-t"),tr("pairDone",{n:p.name||"?"}));
+  $("#pair-cancel").style.display=(key==="jwait"||key==="ask")?"":"none";
+  if(pairState!==key){if(key==="done")snd("ok");pairState=key}
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",async ev=>{
+  const t=ev.target.closest("button,[data-copy],.tile");if(!t)return;
+  if(t.id!=="gear")snd("click");else snd("click");
+  if(t.dataset.copy){window.tCopy(t.dataset.copy);return}
+  if(t.dataset.fid!==undefined){openChat(t.dataset.fid);return}
+  if(t.dataset.cp){const m=curMsgs.find(x=>x.id===t.dataset.cp);if(m){window.tCopy(m.text||"");t.innerHTML=CHECKIC;setTimeout(()=>{t.innerHTML=COPYIC},1200)}return}
+  if(t.dataset.menu){openCtx(t.dataset.menu,t.getBoundingClientRect().left,t.getBoundingClientRect().bottom+4);return}
+  if(t.dataset.retry){await API("retry",t.dataset.retry);setTimeout(tick,300);return}
+  if(t.dataset.pick){const id=t.dataset.pick;$("#fpick").classList.remove("on");
+    const c=sendContent(last.sel||{});
+    if(c.txt){const r=await API("sendText",id,$("#send-text").value);if(r.err){errModal(r.err);return}$("#send-text").value=""}
+    if(c.files){const r=await API("sendFiles",id);if(r.err)errModal(r.err);else friendSendFrom=id;tick()}
+    else if(c.txt)restoreChat(id);
+    return}
+  if(t.parentElement&&t.parentElement.id==="sw"&&t.dataset.c){set.accent=t.dataset.c;applyTheme();persist();return}
+  if(t.parentElement&&t.parentElement.id==="sw-av"&&t.dataset.c){set.av.c=t.dataset.c;applyProfile();persist();return}
+  if(t.classList.contains("x")&&t.dataset.i!==undefined){await window.tRemove(+t.dataset.i);tick();return}
+  if(t.dataset.act&&t.dataset.id){const id=+t.dataset.id;
+    if(t.dataset.act==="pause"){const p=(last.s.peers||[]).find(x=>x.id===id);await window.tPause(id,!(p&&p.paused))}
+    else await window.tXCancel(id,false);
+    tick()}
+});
+$("#go-send").onclick=()=>navTo("send");$("#go-recv").onclick=()=>navTo("recv");$("#go-friends").onclick=()=>navTo("friends");
+$("#back").onclick=goBack;
+window.addEventListener("mousedown",e=>{if(e.button===3||e.button===4)e.preventDefault()},true);
+window.addEventListener("mouseup",e=>{if(e.button===3){e.preventDefault();backAction()}else if(e.button===4){e.preventDefault();if(!overlayOpen())goFwd()}},true);
+document.addEventListener("dragstart",e=>{if(!(e.target.closest&&e.target.closest("input,textarea")))e.preventDefault()});
+document.addEventListener("keydown",e=>{if(e.altKey&&e.key==="ArrowLeft")backAction();if(e.altKey&&e.key==="ArrowRight"&&!overlayOpen())goFwd();if(e.key==="Escape")backAction()});
+const pickErr=r=>{if(typeof r==="string"&&r.startsWith("ERR:")){openModal("pe",tr("pickErr"),"",[{label:tr("ok"),cls:"primary"}]);return true}return false};
+$("#pick-files").onclick=async()=>{pickErr(await window.tPickFiles());tick()};
+$("#pick-folder").onclick=async()=>{pickErr(await window.tPickFolder(tr("folder")));tick()};
+$("#sel-clear").onclick=async()=>{await window.tClear();tick()};
+$("#create").onclick=async()=>{await API("sendCode",$("#send-text").value);tick()};
+$("#copy-code").onclick=()=>{window.tCopy(last.s.code||"");const l=$("#copy-lbl");l.textContent=tr("copied");setTimeout(()=>l.textContent=tr("copy"),1400)};
+$("#addr-toggle2").onclick=()=>$("#addr-box2").classList.toggle("on");
+["#cancel2","#done-back","#err-back","#stop"].forEach(id=>$(id).onclick=async()=>{await window.tCancel();const back=friendSendFrom,pf=pairFrom;pairFrom=false;resetNav();if(back)restoreChat(back);else if(pf){hist=["home","friends","addf"];hi=2;nav="addf";addAuto=false;shownPCode="";render(last)}tick()});
+$("#open").onclick=()=>window.tOpen(last.s.dest||set.dest);
+$("#decline").onclick=async()=>{await window.tAccept(false,"");resetNav();setTimeout(tick,200)};
+$("#accept").onclick=async()=>{await window.tAccept(true,set.dest);tick()};
+$("#x-pause").onclick=async()=>{const p=(last.s.peers||[])[0];await window.tPause(1,!(p&&p.paused));tick()};
+$("#x-cancel").onclick=async()=>{
+  const p=(last.s.peers||[])[0];pausedForModal=!(p&&p.paused);if(pausedForModal)await window.tPause(1,true);
+  openModal("cancel",tr("cTitle"),tr("cText"),[
+    {label:tr("cDel"),cls:"danger",fn:()=>window.tXCancel(1,true)},
+    {label:tr("cKeep"),cls:"ghost",fn:()=>window.tXCancel(1,false)},
+    {label:tr("cCont"),cls:"primary",fn:()=>{if(pausedForModal)window.tPause(1,false)}}]);
+};
+async function changeDest(){const p=await window.tPickDest(tr("saveTo"));if(pickErr(p))return;if(p){set.dest=p;applyProfile();persist();render(last)}}
+$("#dest-change3").onclick=changeDest;
+$$(".to-settings").forEach(b=>b.onclick=()=>{$("#sheet").classList.add("on");tab("transfers")});
+$("#speed-btn").onclick=()=>window.tSpeedTest();
+$("#disk-btn").onclick=()=>window.tDiskTest();
+$("#addr-toggle").onclick=()=>{$("#addr-box").classList.toggle("on");if($("#addr-box").classList.contains("on"))$("#addr-in").focus()};
+function fmtCode(v){v=v.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);return v.length>4?v.slice(0,4)+"-"+v.slice(4):v}
+$("#paste").onclick=async()=>{let t="";try{t=await window.tPaste()}catch(e){}const m=(t||"").toUpperCase().match(/[A-Z0-9]{4}[-\s]?[A-Z0-9]{4}/);$("#code-in").value=fmtCode(m?m[0]:t||"");$("#code-in").focus()};
+$("#connect").onclick=async()=>{
+  const raw=$("#code-in").value.replace(/[^A-Za-z0-9]/g,"");
+  if(raw.length<8){const i=$("#code-in");i.classList.remove("shake");void i.offsetWidth;i.classList.add("shake");i.focus();return}
+  await window.tReceive($("#code-in").value,$("#addr-in").value);tick()};
+let composing=false;
+$("#code-in").addEventListener("compositionstart",()=>{composing=true});
+$("#code-in").addEventListener("compositionend",e=>{composing=false;e.target.value=fmtCode(e.target.value)});
+$("#code-in").addEventListener("input",e=>{if(!composing)e.target.value=fmtCode(e.target.value)});
+$("#code-in").addEventListener("keydown",e=>{if(e.key==="Enter")$("#connect").click()});
+$("#addr-in").addEventListener("keydown",e=>{if(e.key==="Enter")$("#connect").click()});
+
+/* drag & drop: the browser gives File objects, the host turns them into real paths */
+const CAN_DROP=!!(window.chrome&&window.chrome.webview&&window.chrome.webview.postMessageWithAdditionalObjects);
+if(!CAN_DROP)$(".dropnote").style.display="none";
+const diag={js:0,files:0};
+let dragDepth=0;
+const hasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes("Files");
+const dropOn=on=>$("#dropveil").classList.toggle("on",CAN_DROP&&on&&last.s.phase==="home");
+window.addEventListener("dragenter",e=>{if(!hasFiles(e))return;e.preventDefault();dragDepth++;dropOn(true)});
+window.addEventListener("dragover",e=>{if(!hasFiles(e))return;e.preventDefault();e.dataTransfer.dropEffect="copy";dropOn(true)});
+window.addEventListener("dragleave",e=>{if(!hasFiles(e))return;dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)dropOn(false)});
+window.addEventListener("drop",e=>{if(!hasFiles(e))return;if(!CAN_DROP){e.preventDefault();return}e.preventDefault();dragDepth=0;dropOn(false);
+  if(last.s.phase!=="home")return;
+  diag.js++;diag.files=e.dataTransfer.files.length;setTimeout(()=>{lastRaw="";tick()},300);
+  try{window.chrome.webview.postMessageWithAdditionalObjects("pibu:drop",e.dataTransfer.files)}catch(err){diag.err=String(err)}});
+
+/* Android: local Wi-Fi network and back button */
+const wifiEsc=x=>String(x).replace(/([\\;,:"])/g,"\\$1");
+window.onHotspot=async r=>{
+  if(!r.ok){openModal("hserr",tr("hsErr"),"",[{label:tr("ok"),cls:"primary"}]);return}
+  setText($("#hs-ssid"),r.ssid);setText($("#hs-pass"),r.pass);
+  $("#hs-qr").innerHTML=await window.tQR("WIFI:T:WPA;S:"+wifiEsc(r.ssid)+";P:"+wifiEsc(r.pass)+";;");
+  $("#hs").classList.add("on");
+};
+if(window.__android){
+  document.body.classList.add("android");
+  {const n=document.querySelector("[data-t=notifySub]");if(n)n.dataset.t="notifySubA"}
+  window.onDest=r=>{if(r&&r.uri){set.dest=r.uri;set.destName=r.name||"";applyProfile();persist();render(last)}};
+  $("#dest-reset").onclick=()=>{set.dest="Download/PIBU";set.destName="";applyProfile();persist();render(last)};
+  $("#hs-btn1").onclick=$("#hs-btn2").onclick=()=>window.PibuAndroid.startHotspot();
+  $("#hs-close").onclick=()=>$("#hs").classList.remove("on");
+  $("#hs-stop").onclick=()=>{window.PibuAndroid.stopHotspot();$("#hs").classList.remove("on")};
+  window.__androidBack=()=>backAction();
+}
+
+/* settings */
+$("#gear").onclick=()=>$("#sheet").classList.add("on");
+$("#me").onclick=()=>{$("#sheet").classList.add("on");tab("profile")};
+$("#sheet-close").onclick=()=>$("#sheet").classList.remove("on");
+$("#sheet").addEventListener("mousedown",e=>{if(e.target.id==="sheet")$("#sheet").classList.remove("on")});
+function tab(p){$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$(".pane").forEach(x=>x.classList.toggle("on",x.id==="p-"+p))}
+$$("#tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.p));
+$("#set-name").addEventListener("input",e=>{const v=e.target.value.trim();if(v){set.name=v;applyProfile();persist()}});
+$$("#seg-lang button").forEach(b=>b.onclick=()=>{set.lang=b.dataset.v;lang=set.lang;applyLang();applyProfile();render(last);persist()});
+$$("#seg-theme button").forEach(b=>b.onclick=()=>{set.theme=b.dataset.v;applyTheme();persist()});
+$$("#seg-av button").forEach(b=>b.onclick=()=>{set.av.k=b.dataset.v;applyProfile();persist()});
+TOGGLES.forEach(([s,k])=>$(s).onclick=()=>{set[k]=!set[k];applyProfile();persist()});
+$("#av-upload").onclick=()=>$("#av-file").click();
+$("#av-file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d"),m=Math.min(im.width,im.height);g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,128,128);
+  let d=c.toDataURL("image/webp",.82);if(!d.startsWith("data:image/webp"))d=c.toDataURL("image/jpeg",.85);
+  set.av.k="u";set.av.d=d;applyProfile();persist()};im.src=r.result};r.readAsDataURL(f);e.target.value=""};
+(function(){
+  const mk=(host,cb)=>{ACCENTS.forEach(c=>{const b=document.createElement("button");b.style.background=c;b.dataset.c=c;b.setAttribute("aria-label",c);host.appendChild(b)});
+    const l=document.createElement("label"),i=document.createElement("input");i.type="color";i.value="#7C9CFF";i.addEventListener("input",()=>cb(i.value,false));i.addEventListener("change",()=>cb(i.value,true));l.appendChild(i);host.appendChild(l)};
+  mk($("#sw"),(v)=>{set.accent=v;applyTheme();persist()});
+  mk($("#sw-av"),(v)=>{set.av.c=v;applyProfile();persist()});
+})();
+
+
+/* message menu: right click (or the ⋯ button) */
+let replyTo=null,editing="";
+function updRbar(){
+  const on=!!(replyTo||editing);$("#rbar").classList.toggle("on",on);
+  if(editing){setText($("#rbar-t"),tr("editing"));const m=curMsgs.find(x=>x.id===editing);setText($("#rbar-q"),m?m.text:"")}
+  else if(replyTo){setText($("#rbar-t"),tr("replyTo",{n:replyTo.who}));setText($("#rbar-q"),replyTo.q)}
+}
+function closeCtx(){$("#ctx").classList.remove("on")}
+function openCtx(id,x,y){
+  const m=curMsgs.find(v=>v.id===id);if(!m)return;
+  const f=friendById(chatId),mine=m.dir==="out",txt=m.kind==="text",quick=chatId==="_";
+  const it=[];
+  if(!quick)it.push(["reply",tr("cmReply")]);
+  if(txt)it.push(["copy",tr("cmCopy")]);
+  if(mine&&txt&&!quick)it.push(["edit",tr("cmEdit")]);
+  it.push(["hr"]);it.push(["del",tr("cmDel"),1]);
+  if(mine&&txt&&m.st==="sent"&&!quick)it.push(["delall",tr("cmDelAll"),1]);
+  const el=$("#ctx");
+  el.innerHTML=it.map(i=>i[0]==="hr"?"<hr>":'<button data-act="'+i[0]+'" data-id="'+esc(id)+'"'+(i[2]?' class="bad"':"")+'>'+esc(i[1])+'</button>').join("");
+  el.classList.add("on");
+  const w=el.offsetWidth,h=el.offsetHeight;
+  el.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px";el.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+"px";
+}
+async function ctxAct(act,id){
+  closeCtx();const m=curMsgs.find(v=>v.id===id);if(!m)return;const f=friendById(chatId);
+  if(act==="copy"){window.tCopy(m.text||"")}
+  else if(act==="reply"){editing="";replyTo={id:m.id,who:m.dir==="out"?tr("you"):(f?f.name:"?"),q:(m.kind==="file"?m.name:m.text||"").replace(/\s+/g," ").slice(0,120)};updRbar();$("#c-text").focus()}
+  else if(act==="edit"){replyTo=null;editing=m.id;const el=$("#c-text");el.value=m.text||"";autosize(el);$("#c-send").disabled=!el.value.trim();updRbar();el.focus()}
+  else if(act==="del"){await API("delMsg",id,false);chatSeq=-1;tick()}
+  else if(act==="delall"){await API("delMsg",id,true);chatSeq=-1;tick()}
+}
+document.addEventListener("contextmenu",e=>{const b=e.target.closest&&e.target.closest(".bub[data-mid]");if(b&&cur==="chat"){e.preventDefault();openCtx(b.dataset.mid,e.clientX,e.clientY)}});
+document.addEventListener("click",e=>{if(!e.target.closest(".ctx")&&!e.target.closest("[data-menu]"))closeCtx();const a=e.target.closest(".ctx button[data-act]");if(a)ctxAct(a.dataset.act,a.dataset.id)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#ctx").classList.contains("on"))closeCtx();else if(replyTo||editing){replyTo=null;editing="";$("#c-text").value="";updRbar()}}});
+window.addEventListener("resize",closeCtx);
+$("#rbar-x").onclick=()=>{if(editing){$("#c-text").value="";autosize($("#c-text"));$("#c-send").disabled=true}replyTo=null;editing="";updRbar()};
+
+/* friends: events */
+$$("#seg-send button").forEach(b=>b.onclick=()=>{sendMode=b.dataset.v;renderSend(last.sel||{});if(sendMode==="text")$("#send-text").focus()});
+$("#send-text").addEventListener("input",()=>renderSend(last.sel||{}));
+$("#text-paste").onclick=async()=>{let t="";try{t=await window.tPaste()}catch(e){}if(t){const el=$("#send-text");el.value=(el.value+t).slice(0,100000);renderSend(last.sel||{});el.focus()}};
+$("#to-friend").onclick=openFpick;
+$("#fpick-close").onclick=()=>$("#fpick").classList.remove("on");
+$("#f-add").onclick=()=>navTo("addf");
+const autosize=el=>{el.style.height="auto";el.style.height=Math.min(el.scrollHeight,140)+"px"};
+$("#c-text").addEventListener("input",e=>{autosize(e.target);$("#c-send").disabled=!e.target.value.trim()});
+$("#c-text").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(hover:hover) and (pointer:fine)").matches){e.preventDefault();$("#c-send").click()}});
+$("#c-send").onclick=async()=>{const el=$("#c-text"),t=el.value;if(!t.trim())return;
+  const r=editing?await API("editMsg",editing,t):await API("sendText",chatId,t,replyTo?replyTo.id:"");
+  if(r.err){errModal(r.err);return}
+  el.value="";autosize(el);$("#c-send").disabled=true;replyTo=null;editing="";updRbar();chatSeq=-1;tick();setTimeout(()=>{const b=$("#c-msgs");b.scrollTop=b.scrollHeight},80)};
+$("#c-attach").onclick=async()=>{await window.tClear();attachWait=Date.now();pickErr(await window.tPickFiles());await tick();if(!window.__android&&!((last.sel&&last.sel.paths)||[]).length)attachWait=0};
+$("#c-more").onclick=()=>{renderFset();$("#fset").classList.add("on")};
+$("#fs-close").onclick=()=>$("#fset").classList.remove("on");
+[["#fs-auto","auto"],["#fs-hide","hide"],["#fs-mine","mine"]].forEach(([q,k])=>$(q).onclick=async()=>{const f=friendById(chatId);if(!f)return;await API("friendSet",chatId,{[k]:!f[k]});tick()});
+$("#fs-clear").onclick=()=>{$("#fset").classList.remove("on");openModal("clr",tr("clrTitle"),tr("clrText"),[{label:tr("fsClear"),cls:"danger",fn:async()=>{await API("clearChat",chatId);chatSeq=-1;tick()}},{label:tr("cancel")}])};
+$("#fs-remove").onclick=()=>{const f=friendById(chatId);if(!f)return;$("#fset").classList.remove("on");
+  openModal("rm",tr("rmTitle",{n:f.name}),tr("rmText"),[{label:tr("fsRemove"),cls:"danger",fn:async()=>{await API("unfriend",f.id);toFriends();tick()}},{label:tr("cancel")}])};
+$("#fcode-in").addEventListener("input",e=>{e.target.value=fmtCode(e.target.value)});
+$("#fcode-in").addEventListener("keydown",e=>{if(e.key==="Enter")$("#fjoin").click()});
+$("#pcopy").onclick=()=>{const c=(last.s.pair&&last.s.pair.code)||"";if(!c)return;window.tCopy(c);const l=$("#pcopy-l");l.textContent=tr("copied");setTimeout(()=>l.textContent=tr("copy"),1400)};
+$("#pregen").onclick=async()=>{await API("pairHost");tick()}; // the code is replaced where it stands: no new page
+$("#fpaste").onclick=async()=>{let t="";try{t=await window.tPaste()}catch(e){}const m=(t||"").toUpperCase().match(/[A-Z0-9]{4}[-\s]?[A-Z0-9]{4}/);$("#fcode-in").value=fmtCode(m?m[0]:t||"");$("#fcode-in").focus()};
+$("#fjoin").onclick=async()=>{const raw=$("#fcode-in").value.replace(/[^A-Za-z0-9]/g,"");
+  if(raw.length<8){const i=$("#fcode-in");i.classList.remove("shake");void i.offsetWidth;i.classList.add("shake");i.focus();return}
+  pairFrom=true;await API("pairJoin",$("#fcode-in").value,"");$("#fcode-in").value="";tick()};
+$("#f-limited-btn").onclick=()=>{$("#gear").click();$('#tabs [data-p="friends"]').click()};
+$("#pair-yes").onclick=async()=>{await API("pairDecide",true);tick()};
+$("#pair-no").onclick=async()=>{await API("pairDecide",false);tick()};
+$("#pair-cancel").onclick=async()=>{await window.tCancel();addAuto=false;pairFrom=false;shownPCode="";tick()};
+$("#pair-done").onclick=async()=>{await endSession();pairFrom=false;toFriends();tick()};
+$("#pair-back").onclick=async()=>{await window.tCancel();addAuto=false;pairFrom=false;shownPCode="";tick()};
+document.addEventListener("copy",()=>{if(cur==="msg"&&String(window.getSelection())){API("textCopied")}});
+$("#msg-copy").onclick=()=>{window.tCopy(last.s.text||"");API("textCopied");const l=$("#msg-copy-lbl");l.textContent=tr("copied");setTimeout(()=>l.textContent=tr("copyText"),1400)};
+$("#msg-back").onclick=async()=>{await window.tCancel();resetNav();tick()};
+$$("#seg-addmode button").forEach(b=>b.onclick=()=>{set.addMode=b.dataset.v;applyProfile();persist()});
+$$("#seg-days button").forEach(b=>b.onclick=()=>{set.historyDays=+b.dataset.v;applyProfile();persist()});
+$("#set-mailbox").addEventListener("input",e=>{set.mailbox=e.target.value.trim();persist()});
+$("#clear-all").onclick=()=>openModal("clrall",tr("clrAllTitle"),"",[{label:tr("clearAll"),cls:"danger",fn:async()=>{await API("clearAll");chatSeq=-1;tick()}},{label:tr("cancel")}]);
+
+$("#set-bio").addEventListener("input",e=>{set.bio=e.target.value.slice(0,200);persist()});
+$("#set-volume").addEventListener("input",e=>{set.volume=+e.target.value;e.target.style.setProperty("--p",set.volume+"%");setText($("#vol-val"),set.volume+"%");persist()});
+$("#set-volume").addEventListener("change",()=>snd("ok"));
+function renderNet(r){
+  const row=(a,b,c)=>'<div class="nr"><span>'+esc(a)+'</span><b class="'+(c||"")+'">'+esc(b)+'</b></div>';
+  let h=row(tr("ncMailbox"),r.mailbox?tr("ncOk")+" · "+r.ms+" ms":tr("ncFail"),r.mailbox?"ok":"no");
+  h+=row(tr("ncUdp"),r.udp?tr("ncOk"):tr("ncFail"),r.udp?"ok":"no");
+  if(r.udp){h+=row(tr("ncNat"),tr("nat"+r.nat)+(r.cgnat?" + CGNAT":""),r.nat==="symmetric"||r.cgnat?"no":"ok");h+=row(tr("ncExt"),r.ext)}
+  h+=row(tr("ncV6"),r.ipv6?tr("ncYes"):tr("ncNo"));h+=row(tr("ncUpnp"),r.upnp?tr("ncYes"):tr("ncNo"),r.upnp?"ok":"");
+  h+='<div class="nv'+(r.verdict==="ok"||r.verdict==="v6"?"":" bad")+'">'+esc(tr("v_"+r.verdict))+'</div>';
+  setHTML($("#net-res"),h);
+}
+$("#net-check").onclick=async()=>{
+  const b=$("#net-check");b.disabled=true;setText(b,tr("ncRun"));$("#net-res").style.display="none";
+  await API("netcheck");
+  for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,500));const r=await API("netcheckGet");if(r.done){renderNet(r);$("#net-res").style.display="";break}}
+  b.disabled=false;setText(b,tr("netCheck"));
+};
+
+["offer","done"].forEach(k=>{$("#"+k+"-text-copy").onclick=()=>{window.tCopy(last.s.text||"");const l=$("#"+k+"-text-copy span");l.textContent=tr("copied");setTimeout(()=>l.textContent=tr("copyText"),1400)}});
+/* slow transfers: say why, and where the tips are */
+let slowSince=0,copiedSeen={};
+function updateSlow(s){
+  const live=(s.peers||[]).filter(p=>p.phase==="transfer"&&!p.paused&&p.total>2<<20);
+  const slow=live.length>0&&live.every(p=>p.speed>0&&p.speed<3e6);
+  if(s.phase==="home")copiedSeen={};
+  if(!slow)slowSince=0;else if(!slowSince)slowSince=Date.now();
+  const show=slow&&Date.now()-slowSince>6000;
+  $("#slow-x").style.display=show?"":"none";$("#slow-s").style.display=show?"":"none";
+}
+function setHelp(v){$$("#seg-help button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("#help-guide").style.display=v==="guide"?"":"none";$("#help-conn").style.display=v==="conn"?"":"none"}
+$$("#seg-help button").forEach(b=>b.onclick=()=>setHelp(b.dataset.v));
+$$(".open-conn").forEach(b=>b.onclick=()=>{$("#gear").click();$('#tabs [data-p="help"]').click();setHelp("conn")});
+
+async function boot(){
+  try{const s=JSON.parse(await window.tSettings());Object.assign(set,s);set.av=Object.assign({k:"i",c:"#7C9CFF",d:""},s.av||{})}catch(e){}
+  lang=set.lang||((navigator.language||"en").toLowerCase().startsWith("ru")?"ru":"en");
+  $("#set-name").value=set.name||"";$("#set-bio").value=set.bio||"";$("#set-mailbox").value=set.mailbox||"";
+  if(/^#[0-9a-f]{6}$/i.test(set.accent))$("#sw input").value=set.accent;
+  tab("profile");applyLang();applyTheme();applyProfile();await tick();loop();
+}
+if(window.tState){boot()}else{window.addEventListener("DOMContentLoaded",()=>setTimeout(boot,50))}
+</script>
+</body>
+</html>

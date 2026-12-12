@@ -1,0 +1,68 @@
+name: build
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - run: go mod tidy
+      - run: go test ./core/ ./bridge/
+      - run: bash scripts/build-desktop.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: pibu-desktop, path: dist/*.zip }
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: android-actions/setup-android@v3
+      - name: Android platform and NDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;26.1.10909125"
+      - run: bash scripts/build-android.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: pibu-android, path: dist/pibu-android.apk }
+
+  # Publishes the builds to Releases (kept forever, unlike workflow artifacts which expire):
+  #  - push of a tag v1.2.3  -> release "v1.2.3"
+  #  - push to main/master   -> pre-release "latest" (files are replaced on every push)
+  release:
+    needs: [desktop, android]
+    if: ${{ always() && needs.desktop.result == 'success' && github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: artifacts, merge-multiple: true }
+      - name: Move the latest tag to this commit
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          git tag -f latest
+          git push -f origin latest
+      - name: Release for a version tag
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        uses: softprops/action-gh-release@v2
+        with: { files: "artifacts/*", generate_release_notes: true }
+      - name: Release "latest"
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest build
+          prerelease: true
+          body: Automatic build of the newest commit. Files are replaced on every push; stable versions are the releases named v1.x.x.
+          files: "artifacts/*"
